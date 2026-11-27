@@ -126,6 +126,13 @@ public final class Config {
          */
         public static final int PREPARE_METERS = 1000;
         public static final int PREPARE_SECONDS = 80;
+
+        /**
+         * On the roundabout, when the phone's step is "leave the roundabout" and the exit is this
+         * close or closer, the cluster draws the stock exit glyph (EXIT_ROUNDABOUT) instead of the
+         * roundabout with its exit. 0 = never (the roundabout stays until the exit).
+         */
+        public static final int ROUNDABOUT_EXIT_METERS = 15;
     }
 
     // ===== now-playing =====================================================================

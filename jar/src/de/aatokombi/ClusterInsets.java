@@ -7,8 +7,8 @@ package de.aatokombi;
  * The libgal reads both files: TEMPLATE_FILE in RAM (the template's word) and the table
  * /tsd/var/aatokombi/app-insets, and sends the phone the line for the app on the cluster, the
  * template and the guidance state (shim/src/app_insets.h). A change on the wheel goes to RAM only;
- * the flash copy SAVED_FILE is written by save(), when the cluster leaves BAP (ignition off: the
- * cluster goes dark while the unit still runs) or the AA session ends. The table of the build (app-insets.txt
+ * the flash copy SAVED_FILE is written by save(), when the ignition goes off (clamp 15; the unit
+ * still runs then) or the AA session ends. The table of the build (app-insets.txt
  * next to Config.java) is installed when the unit has none, or still has an earlier build's default
  * table (its first line is HEADER). Java 1.3 source; never throws.
  */
@@ -120,6 +120,7 @@ public final class ClusterInsets {
      * template file when there is none.
      */
     public static synchronized void install() {
+        hookIgnition();
         if (installed) return;
         installed = true;
         try {
@@ -136,6 +137,37 @@ public final class ClusterInsets {
             }
         } catch (Throwable t) {
             Quiet.note("ClusterInsets#1", t);
+        }
+    }
+
+    private static boolean ignitionHooked;
+    private static int ignitionTries;
+    private static long ignitionTriedMs;
+
+    /**
+     * save() when the ignition goes off (the HMI's clamp 15 signal). The system API may not be up
+     * yet at the first polls: tried every 5 s, at most 12 times. Logged; never throws.
+     */
+    private static void hookIgnition() {
+        if (ignitionHooked || ignitionTries >= 12) return;
+        long now = System.currentTimeMillis();
+        if (ignitionTries > 0 && now - ignitionTriedMs < 5000L) return;
+        ignitionTries++;
+        ignitionTriedMs = now;
+        try {
+            de.vw.mib.asl.api.system.ASLSystemFactory.getSystemApi().getClampSignalService().addListener(
+                new de.vw.mib.asl.api.system.powerstate.ClampSignalAdapter() {
+                    public void onClamp15ValueChanged(boolean on) {
+                        ClusterVideo.log("ignition (clamp 15) " + (on ? "on" : "off"));
+                        if (!on) save("ignition off");
+                    }
+                });
+            ignitionHooked = true;
+            ClusterVideo.log("insets template: saved at ignition off");
+        } catch (Throwable t) {
+            if (ignitionTries >= 12) {
+                ClusterVideo.log("insets template: no clamp 15 signal (" + t + "), saved only when the AA session ends");
+            }
         }
     }
 

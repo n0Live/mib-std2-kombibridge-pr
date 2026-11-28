@@ -96,13 +96,15 @@ public final class ModStateTest {
 
     /** Insets templates: names, the table install rule, the build's table. */
     private static void insetsTemplates() {
-        ok("template words", ClusterInsets.parse("narrow") == 0 && ClusterInsets.parse("medium\n") == 1
-                && ClusterInsets.parse(" wide ") == 2);
+        ok("template words", ClusterInsets.parse("hide") == 0 && ClusterInsets.parse("narrow") == 1
+                && ClusterInsets.parse("medium\n") == 2 && ClusterInsets.parse(" wide ") == 3);
         ok("unknown template word", ClusterInsets.parse("huge") == -1 && ClusterInsets.parse(null) == -1);
-        ok("names", "narrow".equals(ClusterInsets.name(0)) && "wide".equals(ClusterInsets.name(2)));
+        ok("names", "hide".equals(ClusterInsets.name(0)) && "wide".equals(ClusterInsets.name(3)));
+        ok("scales", ClusterInsets.scale(ClusterInsets.HIDE) == 0 && ClusterInsets.scale(ClusterInsets.NARROW) == 50
+                && ClusterInsets.scale(ClusterInsets.MEDIUM) == 100 && ClusterInsets.scale(ClusterInsets.WIDE) == 200);
         String b = AppInsetsDefault.TEXT;
         ok("the build's table starts with the header", b.startsWith(ClusterInsets.HEADER));
-        ok("the build's table has a default line per template", b.indexOf("default narrow") >= 0
+        ok("the build's table has a default line per template", b.indexOf("default hide") >= 0 && b.indexOf("default narrow") >= 0
                 && b.indexOf("default medium") >= 0 && b.indexOf("default wide") >= 0);
         ok("no table on the unit: install", ClusterInsets.replaceTable(null, b));
         ok("the same default: nothing to write", !ClusterInsets.replaceTable(b, b));
@@ -112,14 +114,17 @@ public final class ModStateTest {
         ok("the first template is the configured one", t == Config.ClusterMap.INSETS_TEMPLATE);
         ClusterInsets.set(ClusterInsets.NARROW);
         ClusterInsets.step(-1);
-        ok("narrower than narrow: stays", ClusterInsets.current() == ClusterInsets.NARROW);
+        ok("narrower than narrow: hide", ClusterInsets.current() == ClusterInsets.HIDE);
+        ClusterInsets.step(-1);
+        ok("narrower than hide: stays", ClusterInsets.current() == ClusterInsets.HIDE);
         ClusterInsets.step(1);
-        ok("one wider", ClusterInsets.current() == ClusterInsets.MEDIUM);
+        ClusterInsets.step(1);
+        ok("two wider: medium", ClusterInsets.current() == ClusterInsets.MEDIUM);
         ClusterInsets.step(1);
         ClusterInsets.step(1);
         ok("wider than wide: stays", ClusterInsets.current() == ClusterInsets.WIDE);
         ClusterInsets.next();
-        ok("next after wide: narrow", ClusterInsets.current() == ClusterInsets.NARROW);
+        ok("next after wide: hide", ClusterInsets.current() == ClusterInsets.HIDE);
         ok("save: a new template is written", ClusterInsets.needsSave(ClusterInsets.WIDE, ClusterInsets.NARROW));
         ok("save: nothing saved yet", ClusterInsets.needsSave(ClusterInsets.NARROW, -1));
         ok("save: the same as saved: no write", !ClusterInsets.needsSave(ClusterInsets.MEDIUM, ClusterInsets.MEDIUM));

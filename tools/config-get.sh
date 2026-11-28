@@ -9,9 +9,7 @@
 #                                                wins, else Config.ClusterMap.ENABLED decides
 #   cluster_plate_defines                     -> prints the extra libgal define for
 #                                                Config.ClusterMap.HIDE_PLATE_ON_AA_MAP
-#                                                ("-DCLUSTER_PLATE_HIDDEN=1" or nothing), and for
-#                                                Config.ClusterMap.HIDE_AA_GUIDANCE_CARD
-#                                                ("-DCLUSTER_HIDE_AA_CARD=1" or nothing)
+#                                                ("-DCLUSTER_PLATE_HIDDEN=1" or nothing)
 #   cluster_dpi_defines                       -> prints the libgal defines for Config.ClusterMap.DPI
 #                                                and Config.Advanced.HEAD_UNIT_DPI
 #                                                ("-DCLUSTER_DENSITY=<n> -DMAIN_DENSITY=<n>")
@@ -48,7 +46,6 @@ cluster_sink_choice() {
 cluster_plate_defines() {
   d=""
   [ "$(config_get ClusterMap HIDE_PLATE_ON_AA_MAP "$@")" = "true" ] && d="-DCLUSTER_PLATE_HIDDEN=1"
-  [ "$(config_get ClusterMap HIDE_AA_GUIDANCE_CARD "$@")" = "true" ] && d="${d:+$d }-DCLUSTER_HIDE_AA_CARD=1"
   [ -n "$d" ] && echo "$d"
   return 0
 }

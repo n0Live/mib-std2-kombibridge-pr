@@ -42,11 +42,11 @@ static int appins_numbers(const char*& p,unsigned v[4]){
   return k==4;
 }
 
-// One line of the table: "<app> [narrow|medium|wide] [guide] top bottom left right". A line without
+// One line of the table: "<app> [hide|narrow|medium|wide] [guide] top bottom left right". A line without
 // a template is for all three, a line without "guide" is for guidance and without it, a "guide" line
 // only for the time of route guidance. The most specific line wins (template 2, guide 1); among lines
 // as specific, the last one. The app's lines win over the "default" lines.
-// tpl: "narrow", "medium" or "wide" ("" = none chosen: only lines without a template match).
+// tpl: "hide", "narrow", "medium" or "wide" ("" = none chosen: only lines without a template match).
 // Returns 1 when a line matched.
 static int appins_word(const char*& p,char* w,unsigned wsz){
   unsigned n=0;
@@ -70,7 +70,7 @@ static int appins_lookup_tpl(const char* table,const char* app,const char* tpl,i
       const char* q=p; char x[16];
       // optional template, then optional "guide", then the numbers
       const char* r=q; appins_word(r,x,sizeof x);
-      if(appins_same(x,"narrow")||appins_same(x,"medium")||appins_same(x,"wide")){
+      if(appins_same(x,"hide")||appins_same(x,"narrow")||appins_same(x,"medium")||appins_same(x,"wide")){
         if(!appins_same(x,tpl)) ok=0;
         score+=2; q=r;
         r=q; appins_word(r,x,sizeof x);

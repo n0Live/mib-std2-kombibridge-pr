@@ -230,14 +230,6 @@ public final class Config {
         public static final boolean HIDE_PLATE_ON_AA_MAP = true;
 
         /**
-         * While Android Auto's route guidance runs, the navigation app's own guidance card on the AA
-         * map is hidden: the phone is given side insets that leave it no room (the top and bottom stay
-         * those of the insets table). Also a BUILD switch, compiled into the libgal like
-         * HIDE_PLATE_ON_AA_MAP. false: the app shows its card.
-         */
-        public static final boolean HIDE_AA_GUIDANCE_CARD = false;
-
-        /**
          * EXPERIMENTAL. The driver's three cluster modes while Android Auto is connected with the
          * CLUSTER_SINK libgal: the unit's map/arrows button (menu "Navigation") walks
          *   AA map -> arrows -> the unit's own map -> arrows -> AA map
@@ -288,9 +280,11 @@ public final class Config {
 
         /**
          * The insets of Android Auto's map, per navigation app, come from the table app-insets.txt next
-         * to this file (edit it before the build; it is installed on the unit). Each app has three
-         * templates there, narrow / medium / wide, chosen on the AA map with INSETS_KEY, and lines only
-         * for the time of route guidance.
+         * to this file (edit it before the build; it is installed on the unit). Each app has four
+         * templates there, hide / narrow / medium / wide (hide: insets that leave the app no room for
+         * its cards), chosen on the AA map with INSETS_KEY, and lines only for the time of route
+         * guidance. On the AA map the cluster's map scale shows the template: hide 0 m, narrow 50 m,
+         * medium 100 m, wide 200 m.
          */
         public static final class InsetsKey {
             private InsetsKey() {}
@@ -299,11 +293,12 @@ public final class Config {
             public static final int NONE = 0;
             /**
              * Zoom on the AA map (the roller turned, or up / down on a wheel without a roller): zooming
-             * out is the next wider template, zooming in the next narrower one. The phone does not zoom.
+             * out is the next wider template, zooming in the next narrower one (hide is the narrowest).
+             * The phone does not zoom.
              */
             public static final int ZOOM = 1;
             /**
-             * OK in the zoom question on the AA map (see ModeKey.OK): narrow -> medium -> wide -> narrow.
+             * OK in the zoom question on the AA map (see ModeKey.OK): hide -> narrow -> medium -> wide -> hide.
              * If MODE_KEY is ModeKey.OK too, OK only switches the cluster map, not the template.
              */
             public static final int OK = 2;

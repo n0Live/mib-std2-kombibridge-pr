@@ -1,7 +1,7 @@
 package de.aatokombi;
 
 /**
- * The insets template of Android Auto's map on the cluster (narrow / medium / wide), chosen on the
+ * The insets template of Android Auto's map on the cluster (hide / narrow / medium / wide), chosen on the
  * wheel (Config.ClusterMap.INSETS_KEY), and the default insets table.
  *
  * The libgal reads both files: TEMPLATE_FILE in RAM (the template's word) and the table
@@ -15,10 +15,18 @@ package de.aatokombi;
 public final class ClusterInsets {
     private ClusterInsets() {}
 
-    public static final int NARROW = 0;
-    public static final int MEDIUM = 1;
-    public static final int WIDE = 2;
-    private static final String[] NAMES = {"narrow", "medium", "wide"};
+    public static final int HIDE = 0;
+    public static final int NARROW = 1;
+    public static final int MEDIUM = 2;
+    public static final int WIDE = 3;
+    private static final String[] NAMES = {"hide", "narrow", "medium", "wide"};
+    /** The map scale (metres) the cluster is shown for each template while the AA map is on it. */
+    private static final int[] SCALES = {0, 50, 100, 200};
+
+    /** The map scale the cluster shows for template t (metres). */
+    public static int scale(int t) {
+        return SCALES[clamp(t)];
+    }
 
     /** The template now, read by the libgal (RAM). */
     static final String TEMPLATE_FILE = "/dev/shmem/aa_insets_template";
@@ -103,10 +111,11 @@ public final class ClusterInsets {
         current = t;
         write(TEMPLATE_FILE, name(t) + "\n");
         ClusterVideo.log("insets template -> " + name(t));
+        try { de.vw.mib.bap.mqbab2.navsd.functions.MapScale.poke(); } catch (Throwable x) { Quiet.note("ClusterInsets#3", x); }
     }
 
     private static int clamp(int t) {
-        return t < NARROW ? NARROW : t > WIDE ? WIDE : t;
+        return t < HIDE ? HIDE : t > WIDE ? WIDE : t;
     }
 
     /** Whether a table on the unit may be replaced by the build's: none, or a default one that differs. */

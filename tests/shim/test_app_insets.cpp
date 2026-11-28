@@ -41,6 +41,8 @@ int main(){
     "google wide 140 265 130 130\n"
     "google wide guide 140 265 400 130\n";
   CHECK("default narrow", appins_lookup_tpl(tt,"waze","narrow",0,v) && is(v,140,260,470,470));
+  CHECK("hide is a template word", appins_lookup_tpl("google hide 0 235 500 500\n","google","hide",0,v) && is(v,0,235,500,500));
+  CHECK("hide line not for another template", appins_lookup_tpl("google hide 0 235 500 500\n","google","narrow",0,v)==0);
   CHECK("default wide", appins_lookup_tpl(tt,"waze","wide",0,v) && is(v,160,260,70,70));
   CHECK("no app seen: default", appins_lookup_tpl(tt,"","medium",0,v) && is(v,140,260,400,400));
   CHECK("app line without template, any template", appins_lookup_tpl(tt,"yandex","wide",0,v) && is(v,140,200,460,460));

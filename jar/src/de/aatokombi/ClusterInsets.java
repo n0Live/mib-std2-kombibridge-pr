@@ -20,8 +20,11 @@ public final class ClusterInsets {
     public static final int MEDIUM = 2;
     public static final int WIDE = 3;
     private static final String[] NAMES = {"hide", "narrow", "medium", "wide"};
-    /** The map scale (metres) the cluster is shown for each template while the AA map is on it. */
-    private static final int[] SCALES = {0, 50, 100, 200};
+    /**
+     * The map scale sent to the cluster for each template while the AA map is on it. The cluster
+     * shows a tenth of it in metres: hide nothing, narrow 50 m, medium 100 m, wide 200 m.
+     */
+    private static final int[] SCALES = {0, 500, 1000, 2000};
 
     /** The map scale the cluster shows for template t (metres). */
     public static int scale(int t) {

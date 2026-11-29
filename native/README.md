@@ -90,8 +90,8 @@ instruction words found there, and the build output names the two files the libr
 the hook logs the same at start (`loaded, offsets for libOpenMAXAL ..., displaymanager ...`). It
 fails with a message when it cannot find a place unambiguously. What it cannot read from the files -
 the layout of the queue and its elements - is still assumed; a changed layout shows as a wrong
-picture on the unit, not as an error. For firmware 0480 the result equals the default header;
-`tests/dmoffsets` checks the reader on made-up ELF files. The hook never assumes: inside DisplayManager it
+picture on the unit, not as an error. Tested against the 0480 dump (the result is equal to the
+default header) and on made-up ELF files (`tests/dmoffsets`). The hook never assumes: inside DisplayManager it
 compares them with what it knows and, on any difference, replaces nothing (log line
 `libOpenMAXAL build differs: cluster video stays stock`). An unsupported firmware therefore gets
 the stock cluster map, not a crash.

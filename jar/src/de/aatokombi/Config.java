@@ -230,22 +230,18 @@ public final class Config {
          * While Android Auto's map is on the AID, the cluster's plate above the map stays empty: no
          * street (BAP TurnToInfo), no ETA line (DistanceToDestination / TimeToDestination) and no
          * lane row (LaneGuidance: one function for the map and the turn widget, so the turn widget
-         * has no lanes then either; the media widget's text lane row stays). The
-         * phone draws its own, and the map gets the plate's space: the phone is given the content
-         * insets 150 260 470 470 (top bottom left right) instead of 180 260 500 500.
+         * has no lanes then either; the media widget's text lane row stays).
          * Trade-off: the turn widget shows the street only under the FOLLOW_STREET arrow (it then
          * reads CurrentPositionInfo, which carries the street); at a manoeuvre it reads TurnToInfo,
-         * the same as the plate, so it has no street there. In the arrows mode and with the unit's own map the plate and
-         * the ETA are stock. Also a BUILD switch: the insets are compiled into the libgal
-         * (build.sh reads this), so install the jar and the libgal of the same build.
+         * the same as the plate, so it has no street there. In the arrows mode and with the unit's own
+         * map the plate and the ETA are stock.
          * false: the plate always shows.
          */
         public static boolean HIDE_PLATE_ON_AA_MAP = true;
 
         /**
          * The display density (dpi) the phone is told for the cluster: it sizes the AA map's cards,
-         * text and icons by it. More = bigger. A BUILD switch, compiled into the libgal like
-         * HIDE_PLATE_ON_AA_MAP.
+         * text and icons by it. More = bigger. Default value is 125.
          */
         public static final int DPI = 125;
 
@@ -255,9 +251,8 @@ public final class Config {
          *   AA map -> arrows -> the unit's own map -> arrows -> AA map
          * (the button has two states; every switch to the map takes the map mode not used last
          * time), and holding the key chosen by MODE_KEY on the steering wheel (for about 2 s) steps
-         * AA map -> arrows -> stock map directly, if the head unit receives that key (an MHI2
-         * does, per zakklmv; unverified on STD2). Careful: some AID views give a held wheel key a meaning of
-         * their own, and the mode switch happens there too.
+         * AA map -> arrows -> stock map directly. Careful: some AID views give a held wheel key a
+         * meaning of their own, and the mode switch happens there too.
          * false: stock ActiveRgType behaviour - the button toggles arrows / map, and the map is the
          * AA map whenever the phone's video is on.
          */
@@ -288,9 +283,10 @@ public final class Config {
             /** Menu left, key code 37. */
             public static final int MENU_LEFT = 9;
             /**
-             * EXPERIMENTAL. OK, the right roller's press: no key code, it is caught indirectly. On the AA
-             * map or the unit's own map, turn the right roller (the zoom question appears), then one press
-             * of OK steps the mode (no holding). On the unit's map it also turns its auto zoom on.
+             * EXPERIMENTAL. OK: the press of the right roller, or the separate OK key. Its key event does
+             * not reach the head unit, so it is caught indirectly. On the AA map or the unit's own map,
+             * first open the zoom question (turn the roller, or press up or down), then one press of OK
+             * steps the mode (no holding). On the unit's map it also turns its auto zoom on.
              */
             public static final int OK = 10;
         }
@@ -358,7 +354,7 @@ public final class Config {
          * MIB2 High): with it Android Auto lets third-party (sideloaded) apps run. Compiled into
          * the libgal, and only into the one with the AA map on the AID (ClusterMap.ENABLED), which
          * is the one that rewrites the ServiceDiscoveryResponse. The phone will probably see a new
-         * car. Not verified that current Android Auto versions still honour it.
+         * car. Not verified that the newest Android Auto versions still honour it.
          */
         public static final boolean DESKTOP_HEAD_UNIT = false;
 
@@ -367,6 +363,7 @@ public final class Config {
          * its UI there by it. More = bigger. 0 = the unit's own value. Compiled into the libgal, and
          * only into the one with the AA map on the AID (ClusterMap.ENABLED), like DESKTOP_HEAD_UNIT;
          * the unit's own value is in /dev/shmem/aa_cluster_probe (main_dpi_stock).
+         * Recommended value: 132.
          */
         public static final int HEAD_UNIT_DPI = 0;
 

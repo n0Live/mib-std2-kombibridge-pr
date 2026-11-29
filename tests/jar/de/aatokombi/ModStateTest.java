@@ -202,10 +202,35 @@ public final class ModStateTest {
         return b.toString();
     }
 
+    private static Object[] ints(int[] v) {
+        Object[] o = new Object[v.length];
+        for (int i = 0; i < v.length; i++) o[i] = new Integer(v[i]);
+        return o;
+    }
+
+    private static void keyTap() {
+        eq("key line", KeyPanelTap.line("n", 3, "updateKey2", 7, ints(new int[]{4, 40, 1, 0, 1})),
+                "keytap n i3 updateKey2 4 40 1 0 1");
+        eq("unknown method name shows its index", KeyPanelTap.line("r", 0, null, 12, ints(new int[]{1})),
+                "keytap r i0 #12 1");
+        eq("no args", KeyPanelTap.args(null), "-");
+        eq("array args", KeyPanelTap.args(new Object[]{new int[]{25, 23}, new String[]{"a", "b"}, null}),
+                "[25,23] [a,b] null");
+        ok("wheel key logged", !KeyPanelTap.skipped("updateKey2", ints(new int[]{4, 40, 1, 0, 1})));
+        ok("wheel encoder logged", !KeyPanelTap.skipped("updateEncoder2", ints(new int[]{4, 40, 1, 0, 1})));
+        ok("touchpad key left out", KeyPanelTap.skipped("updateKey2", ints(new int[]{9, 1, 1, 0, 1})));
+        ok("touchscreen key left out", KeyPanelTap.skipped("updateKey2", ints(new int[]{14, 1, 1, 0, 1})));
+        ok("proximity left out", KeyPanelTap.skipped("updateProximity", ints(new int[]{1, 2, 1})));
+        ok("gesture left out", KeyPanelTap.skipped("updateGesture2", new Object[0]));
+        ok("other method logged", !KeyPanelTap.skipped("lastKey", ints(new int[]{4, 40, 1})));
+        ok("unknown method logged", !KeyPanelTap.skipped(null, null));
+        ok("key without args logged", !KeyPanelTap.skipped("updateKey2", null));
+    }
+
     public static void main(String[] args) {
         MIBLogger.getInstance().setLogLevel(MIBLogger.SILENT);   // the key handling logs every key
         String[] names = { "cluster state line", "wheel view key", "wheel mode key", "swallowed exceptions",
-                           "ipc end line", "insets templates" };
+                           "ipc end line", "insets templates", "key panel tap" };
         for (int i = 0; i < names.length; i++) {
             int before = failed;
             switch (i) {
@@ -214,7 +239,8 @@ public final class ModStateTest {
                 case 2: modeKey(); break;
                 case 3: quiet(); break;
                 case 4: ipcEnd(); break;
-                default: insetsTemplates(); break;
+                case 5: insetsTemplates(); break;
+                default: keyTap(); break;
             }
             System.out.println(pad(names[i]) + (failed == before ? "ok" : "FAILED"));
         }

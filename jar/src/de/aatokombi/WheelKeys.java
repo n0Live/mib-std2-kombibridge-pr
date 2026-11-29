@@ -126,7 +126,7 @@ public final class WheelKeys {
 
     /** Keyboards logged: all but the touch ones (9 touchpad, 13..16 touchscreens). */
     /** Whether key events of this keyboard are logged: all but keyboard 9 and keyboards 13..16. */
-    private static boolean logged(int keyboard) {
+    static boolean logged(int keyboard) {
         return keyboard != 9 && (keyboard < 13 || keyboard > 16);
     }
 
@@ -217,6 +217,7 @@ public final class WheelKeys {
             return;
         }
         ClusterVideo.log("key panel: system instance " + systemInstance);
+        KeyPanelTap.attach(proxy);
         for (int i = 0; i <= OTHER_INSTANCES; i++) {
             if (i == systemInstance) continue;
             try {

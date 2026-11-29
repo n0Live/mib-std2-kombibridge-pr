@@ -27,7 +27,7 @@ yandex  hide  0 200 500 500
 yandex  hide  guide 0 150 500 500
 
 google  narrow  140 265 470 470
-google  medium  140 265 410 410
+google  medium  140 265 430 430
 google  wide    140 265 130 130
 google  wide   guide 140 270 395 130
 google  hide  0 235 500 500

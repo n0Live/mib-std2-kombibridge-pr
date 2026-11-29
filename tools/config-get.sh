@@ -18,7 +18,7 @@
 #                                                ("-DCLUSTER_DHU=1" or nothing)
 #
 # Relies on the one-line declaration style Config.java asks for
-# ("public static final TYPE NAME = value;", the group a class nested at 4 spaces).
+# ("public static [final] TYPE NAME = value;", the group a class nested at 4 spaces).
 
 config_get() {
   awk -v g="$1" -v n="$2" '
@@ -26,7 +26,7 @@ config_get() {
       for (i = 1; i <= NF; i++) if ($i == "class") { grp = $(i + 1); sub(/[^A-Za-z0-9_].*$/, "", grp) }
       next
     }
-    grp == g && $0 ~ ("^        public static final [A-Za-z][A-Za-z0-9_]*[[:space:]]+" n "[[:space:]]*=") {
+    grp == g && $0 ~ ("^        public static (final )?[A-Za-z][A-Za-z0-9_]*[[:space:]]+" n "[[:space:]]*=") {
       v = $0; sub(/^[^=]*=[[:space:]]*/, "", v); sub(/[[:space:]]*;.*$/, "", v); print v; exit
     }' "${3:-jar/src/de/aatokombi/Config.java}"
 }

@@ -1,0 +1,275 @@
+###########################################################################################
+#
+# AAtoKombi: settings in the Green Engineering Menu
+#
+# Main -> AAtoKombi. The values are answered by the HMI itself (namespace "hmi 0x01be00df",
+# the GEMExchange shadow in AAtoKombi.jar, keys 9001.. in de.aatokombi.Settings). A change
+# applies at once, unless the label says otherwise, and is kept in /tsd/var/aatokombi/settings.
+# Built and installed with AAtoKombi (dist/esd/aatokombi.esd -> /tsd/etc/persistence/esd/).
+#
+###########################################################################################
+screen AAtoKombi Main
+
+keyValue
+    value   String hmi 0x01be00df 9101
+    label   "Android Auto:"
+    poll    1000
+
+keyValue
+    value   String hmi 0x01be00df 9102
+    label   "Cluster mode:"
+    poll    1000
+
+keyValue
+    value   String hmi 0x01be00df 9106
+    label   "Last action:"
+    poll    1000
+
+###########################################################################################
+screen AAtoKombi_Cluster_map AAtoKombi
+###########################################################################################
+
+choice
+    value   hmi 0x01be00df 9001
+    label   "Cluster modes: AA map -> arrows -> stock map"
+    poll    0
+
+BIOSCtrl
+    value   int hmi 0x01be00df 9002
+    label   "Mode key (held; OK: pressed in the zoom window)"
+    entry   "None"              0
+    entry   "Volume roller"     1
+    entry   "Back"              2
+    entry   "Voice"             3
+    entry   "Next track"        4
+    entry   "Previous track"    5
+    entry   "Up"                6
+    entry   "Down"              7
+    entry   "Menu right"        8
+    entry   "Menu left"         9
+    entry   "OK"                10
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9003
+    label   "Start on the map (else on the arrows)"
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9004
+    label   "AA map only during route guidance"
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9005
+    label   "No plate (street, ETA, lanes) above the AA map"
+    poll    0
+
+###########################################################################################
+screen AAtoKombi_Insets AAtoKombi
+###########################################################################################
+
+BIOSCtrl
+    value   int hmi 0x01be00df 9012
+    label   "Insets template"
+    entry   "Hide"      0
+    entry   "Narrow"    1
+    entry   "Medium"    2
+    entry   "Wide"      3
+    poll    1000
+
+BIOSCtrl
+    value   int hmi 0x01be00df 9011
+    label   "Template key on the AA map"
+    entry   "None"      0
+    entry   "Zoom"      1
+    entry   "OK"        2
+    poll    0
+
+keyValue
+    value   String hmi 0x01be00df 9103
+    label   "Navigation app:"
+    poll    1000
+
+keyValue
+    value   String hmi 0x01be00df 9104
+    label   "Template, insets sent:"
+    poll    1000
+
+button
+    value   hmi 0x01be00df 9073 1
+    label   "Restore the default insets table"
+
+###########################################################################################
+screen AAtoKombi_Manoeuvre AAtoKombi
+###########################################################################################
+
+choice
+    value   hmi 0x01be00df 9021
+    label   "Follow-street stage (arrow straight while far)"
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9022
+    label   "Prepare stage (prepare glyph before the manoeuvre)"
+    poll    0
+
+BIOSCtrl
+    value   int hmi 0x01be00df 9023
+    label   "Manoeuvre shown from (m)"
+    entry   "100"   100
+    entry   "200"   200
+    entry   "300"   300
+    entry   "400"   400
+    entry   "500"   500
+    entry   "700"   700
+    entry   "1000"  1000
+    entry   "1500"  1500
+    entry   "2000"  2000
+    poll    0
+
+BIOSCtrl
+    value   int hmi 0x01be00df 9024
+    label   "Manoeuvre shown from (s)"
+    entry   "10"    10
+    entry   "20"    20
+    entry   "30"    30
+    entry   "40"    40
+    entry   "60"    60
+    entry   "90"    90
+    entry   "120"   120
+    poll    0
+
+BIOSCtrl
+    value   int hmi 0x01be00df 9025
+    label   "Prepare stage from (m)"
+    entry   "Off"   0
+    entry   "500"   500
+    entry   "800"   800
+    entry   "1000"  1000
+    entry   "1500"  1500
+    entry   "2000"  2000
+    entry   "3000"  3000
+    poll    0
+
+BIOSCtrl
+    value   int hmi 0x01be00df 9026
+    label   "Prepare stage from (s)"
+    entry   "Off"   0
+    entry   "40"    40
+    entry   "60"    60
+    entry   "80"    80
+    entry   "100"   100
+    entry   "120"   120
+    entry   "180"   180
+    poll    0
+
+###########################################################################################
+screen AAtoKombi_Navigation AAtoKombi
+###########################################################################################
+
+choice
+    value   hmi 0x01be00df 9031
+    label   "AA navigation on the cluster (after a restart)"
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9032
+    label   "Next manoeuvre preview"
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9033
+    label   "Double-turn arrow"
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9034
+    label   "Junction and roundabout schematic"
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9035
+    label   "No 'navigation on the phone' placeholder"
+    poll    0
+
+###########################################################################################
+screen AAtoKombi_Media AAtoKombi
+###########################################################################################
+
+choice
+    value   hmi 0x01be00df 9041
+    label   "Now playing on the cluster (after a restart)"
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9042
+    label   "Progress bar"
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9043
+    label   "Cover art"
+    poll    0
+
+###########################################################################################
+screen AAtoKombi_Connection AAtoKombi
+###########################################################################################
+
+slider
+    value   hmi 0x01be00df 9051
+    limits  absolute 60 320
+    label   "Cluster DPI"
+    poll    0
+
+slider
+    value   hmi 0x01be00df 9052
+    limits  absolute 0 400
+    label   "Head unit DPI (0 = the unit's own)"
+    poll    0
+
+choice
+    value   hmi 0x01be00df 9053
+    label   "Present as Desktop Head Unit"
+    poll    0
+
+button
+    value   hmi 0x01be00df 9059 1
+    label   "Reconnect Android Auto (applies the values above)"
+
+keyValue
+    value   String hmi 0x01be00df 9105
+    label   "Now:"
+    poll    1000
+
+keyValue
+    value   String hmi 0x01be00df 9106
+    label   "Last action:"
+    poll    1000
+
+###########################################################################################
+screen AAtoKombi_Tools AAtoKombi
+###########################################################################################
+
+choice
+    value   hmi 0x01be00df 9061
+    label   "Debug log (RAM, /dev/shmem/aatokombi.log)"
+    poll    0
+
+button
+    value   hmi 0x01be00df 9071 1
+    label   "Copy logs to SD card / USB stick"
+
+button
+    value   hmi 0x01be00df 9072 1
+    label   "Reset all settings to the build's values"
+
+keyValue
+    value   String hmi 0x01be00df 9107
+    label   "Settings:"
+    poll    1000
+
+keyValue
+    value   String hmi 0x01be00df 9106
+    label   "Last action:"
+    poll    1000

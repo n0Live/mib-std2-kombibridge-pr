@@ -248,6 +248,7 @@ try {
     # 4) collect the deployables
     Write-Host "==> [4/4] collect -> $out"
     Copy-Output 'jar/build/AAtoKombi.jar' 'AAtoKombi.jar'
+    Copy-Output 'gem/aatokombi.esd' 'aatokombi.esd'
     if ($jarOnly) {
         if (Test-Path -LiteralPath (Join-Path $out 'libext.google.gal.receiver.so')) {
             Write-Host "  (the libext.google.gal.receiver.so already in $out is from an EARLIER build, not this one)"
@@ -279,6 +280,7 @@ try {
     Write-Host '  AAtoKombi.jar                  -> SD custom/java/AAtoKombi.jar'
     if (-not $jarOnly) { Write-Host '  libext.google.gal.receiver.so  -> SD custom/sal/libext.google.gal.receiver.so' }
     if ($dm) { Write-Host '  libkb_dm.so                    -> SD custom/sal/libkb_dm.so  (next to the libgal)' }
+    Write-Host '  aatokombi.esd                  -> SD custom/greenmenu/aatokombi.esd  (Toolbox: install custom GEM screens)'
     Write-Host 'Then on the unit: Toolbox -> Customisation -> Navi -> Enable AAtoKombi -> reboot.'
 
     # What this build actually IS: the same record as build.sh prints, by the same script.

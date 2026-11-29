@@ -14,11 +14,16 @@ import de.adi961.miblogger.MIBLogger;
  * Flip a value here and rebuild; no other file needs touching. Technical constants (key codes,
  * timeouts, protocol values) are NOT here: they live in the class that uses them.
  *
- * (Plain boolean/int constants — the mod compiles at -source/-target 1.3. They are compile-time
- * constants, also when read through a nested class, so every gate below is inlined and
- * dead-code-eliminated by javac: a disabled feature leaves no bytecode behind. build.sh prints the
- * values of the last build as "Group.NAME value", so keep the declarations on one line:
- * public static final TYPE NAME = value;)
+ * The values declared "public static" (without final) are also in the AAtoKombi screens of the
+ * Green Engineering Menu: changed there, they apply at once (or where noted, after a restart of
+ * the unit) and are kept in /tsd/var/aatokombi/settings, which then wins over the values here
+ * (Settings). "Reset settings" in the menu goes back to these. ClusterMap.DPI,
+ * Advanced.DESKTOP_HEAD_UNIT and Advanced.HEAD_UNIT_DPI are in the menu too; the libgal reads them
+ * from the same file at every connection of the phone.
+ *
+ * (Plain boolean/int values — the mod compiles at -source/-target 1.3. build.sh prints the values
+ * of the last build as "Group.NAME value", so keep the declarations on one line:
+ * public static [final] TYPE NAME = value;)
  *
  * Dependencies between switches ("needs X" = has no effect, or does something unmanaged, without X):
  *   Navigation.*, ManeuverStages.*   need Navigation.ENABLED
@@ -49,7 +54,7 @@ public final class Config {
          * one still streams the map unmanaged). The unit's own map is never hidden and the cluster
          * modes stay stock.
          */
-        public static final boolean ENABLED = true;
+        public static boolean ENABLED = true;
 
         /**
          * Draw a second, smaller "then" arrow next to the main manoeuvre on the navsd Navigation
@@ -61,7 +66,7 @@ public final class Config {
          * the shim's IPC line 5 (protocol 1.7). Meant for the AID; a cluster that does not draw
          * maneuver_2 simply ignores it, as it does for the stock navigation.
          */
-        public static final boolean SHOW_NEXT_MANEUVER = true;
+        public static boolean SHOW_NEXT_MANEUVER = true;
 
         /**
          * When the near manoeuvre is a left/right TURN and the phone's NEXT step (AA steps[1], IPC
@@ -71,7 +76,7 @@ public final class Config {
          * two steps, so any second step counts. No navigator sent a second step so far, so this is
          * dormant until one does.
          */
-        public static final boolean SHOW_DOUBLE_TURN = true;
+        public static boolean SHOW_DOUBLE_TURN = true;
 
         /**
          * Draw a multi-spoke junction schematic (several side-street glyphs positioned around the
@@ -85,7 +90,9 @@ public final class Config {
          * Only nav-capable clusters (ClusterCaps.isNavCapable()) get the schematic; the runtime
          * gate is in AANavReader.publishNavsd().
          */
-        public static final boolean SHOW_JUNCTION_SCHEMATIC = true;
+        public static boolean SHOW_JUNCTION_SCHEMATIC = true;
+
+        static { Settings.load(); }   // the GEM menu's values (Settings) over these defaults
     }
 
     // ===== how the manoeuvre arrow develops as the turn gets closer ========================
@@ -106,16 +113,16 @@ public final class Config {
          *                                         the manoeuvre at once)
          *   FOLLOW_STREET false, PREPARE false -> the manoeuvre at once, whatever the distance
          */
-        public static final boolean FOLLOW_STREET = true;
-        public static final boolean PREPARE = true;
+        public static boolean FOLLOW_STREET = true;
+        public static boolean PREPARE = true;
 
         /**
          * How close the manoeuvre must be before the cluster draws it; further than BOTH gates it
          * draws FOLLOW_STREET (see AANavReader.maneuverImminent). Two gates because 400 m is half a
          * minute in town but twelve seconds on a motorway. Integer.MAX_VALUE = always show.
          */
-        public static final int NEAR_METERS = 500;
-        public static final int NEAR_SECONDS = 40;
+        public static int NEAR_METERS = 500;
+        public static int NEAR_SECONDS = 40;
 
         /**
          * The middle stage between FOLLOW_STREET and the manoeuvre itself: inside EITHER gate (but
@@ -124,8 +131,10 @@ public final class Config {
          * (AANavReader.prepareElementFor). Manoeuvres without a prepare glyph (exits, forks, merges,
          * the destination) stay FOLLOW_STREET in this stage. 0 and 0 = no prepare stage.
          */
-        public static final int PREPARE_METERS = 1000;
-        public static final int PREPARE_SECONDS = 80;
+        public static int PREPARE_METERS = 1000;
+        public static int PREPARE_SECONDS = 80;
+
+        static { Settings.load(); }   // the GEM menu's values (Settings) over these defaults
     }
 
     // ===== now-playing =====================================================================
@@ -136,7 +145,7 @@ public final class Config {
          * Show the now-playing track (song / artist / album) when no route guidance is active,
          * or when music is selected with the wheel. false -> stock "Android Auto" label instead.
          */
-        public static final boolean ENABLED = true;
+        public static boolean ENABLED = true;
 
         /**
          * Add a 4th line with an ASCII playback progress bar + elapsed/total time (e.g.
@@ -151,7 +160,7 @@ public final class Config {
          * Layout cost: showing Q4 needs the 4-line media layout (pi_Type=0). When this flag is OFF
          * the track widget keeps the stock 3-line layout (pi_Type=72, big title). Needs ENABLED.
          */
-        public static final boolean SHOW_PROGRESS = false;
+        public static boolean SHOW_PROGRESS = false;
 
         /**
          * Push the Android Auto album cover to the instrument cluster. AID / colour Virtual Cockpit
@@ -166,7 +175,9 @@ public final class Config {
          * it, so this is inert (and harmless) there. Independent of the now-playing text path
          * (CurrentStationInfo). Needs ENABLED.
          */
-        public static final boolean SHOW_COVER_ART = true;
+        public static boolean SHOW_COVER_ART = true;
+
+        static { Settings.load(); }   // the GEM menu's values (Settings) over these defaults
     }
 
     // ===== Android Auto's map on the AID ====================================================
@@ -203,7 +214,7 @@ public final class Config {
          * Navigation "Map" button (the one that moves map output between the unit and the cluster),
          * which keeps working as it always does, and with MODE_CYCLE also with the steering wheel.
          */
-        public static final boolean START_ON_MAP = true;
+        public static boolean START_ON_MAP = true;
 
         /**
          * Android Auto's map on the AID only while AA route guidance runs. true: without guidance
@@ -213,7 +224,7 @@ public final class Config {
          * false: the AA map whenever Android Auto is connected. Read by the libgal through the flag
          * file ClusterVideo.GUIDANCE_ONLY_FLAG, about once a second.
          */
-        public static final boolean AA_MAP_ONLY_DURING_GUIDANCE = false;
+        public static boolean AA_MAP_ONLY_DURING_GUIDANCE = false;
 
         /**
          * While Android Auto's map is on the AID, the cluster's plate above the map stays empty: no
@@ -227,7 +238,7 @@ public final class Config {
          * (build.sh reads this), so install the jar and the libgal of the same build.
          * false: the plate always shows.
          */
-        public static final boolean HIDE_PLATE_ON_AA_MAP = true;
+        public static boolean HIDE_PLATE_ON_AA_MAP = true;
 
         /**
          * The display density (dpi) the phone is told for the cluster: it sizes the AA map's cards,
@@ -248,7 +259,7 @@ public final class Config {
          * false: stock ActiveRgType behaviour - the button toggles arrows / map, and the map is the
          * AA map whenever the phone's video is on.
          */
-        public static final boolean MODE_CYCLE = true;
+        public static boolean MODE_CYCLE = true;
 
         /** The steering-wheel keys that can step the cluster mode when held (with MODE_CYCLE). */
         public static final class ModeKey {
@@ -283,7 +294,7 @@ public final class Config {
         }
 
         /** Which of the ModeKey keys, held, steps the cluster mode (ModeKey.OK: pressed, see there). */
-        public static final int MODE_KEY = ModeKey.VOLUME_ROLLER;
+        public static int MODE_KEY = ModeKey.VOLUME_ROLLER;
 
         /**
          * The insets of Android Auto's map, per navigation app, come from the table app-insets.txt next
@@ -312,10 +323,12 @@ public final class Config {
         }
 
         /** Which key changes the insets template (InsetsKey). */
-        public static final int INSETS_KEY = InsetsKey.ZOOM;
+        public static int INSETS_KEY = InsetsKey.ZOOM;
 
         /** The template at the first start; after that the one chosen last is kept on the unit. */
         public static final int INSETS_TEMPLATE = ClusterInsets.NARROW;
+
+        static { Settings.load(); }   // the GEM menu's values (Settings) over these defaults
     }
 
     // ===== compatibility and logging ========================================================
@@ -335,7 +348,7 @@ public final class Config {
          * the AA placeholder by firmware bytecode audit (CarPlay/CarLife share the same InfoStates
          * state but never fire for an AA phone).
          */
-        public static final boolean SUPPRESS_NAV_ACTIVE_PLACEHOLDER = true;
+        public static boolean SUPPRESS_NAV_ACTIVE_PLACEHOLDER = true;
 
         /**
          * Present the head unit to the phone as Google's Desktop Head Unit (make / model "Google" /
@@ -366,6 +379,8 @@ public final class Config {
          * log is then also mirrored to /dev/shmem/aatokombi.log (the newest 1..2 MB are kept, see
          * MIBLogger). All of this is RAM of the head unit: a build for everyday use is INFO.
          */
-        public static final int LOG_LEVEL = MIBLogger.INFO;
+        public static int LOG_LEVEL = MIBLogger.INFO;
+
+        static { Settings.load(); }   // the GEM menu's values (Settings) over these defaults
     }
 }

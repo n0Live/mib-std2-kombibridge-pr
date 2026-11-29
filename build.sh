@@ -107,6 +107,7 @@ docker run --rm -v "$PWD":/work -w /work --user "$(id -u):$(id -g)" \
 # 4) collect the two deployables
 echo "==> [4/4] collect -> $OUT"
 cp -f jar/build/AAtoKombi.jar                   "$OUT/AAtoKombi.jar"
+cp -f gem/aatokombi.esd                         "$OUT/aatokombi.esd"   # the GEM screens (Settings)
 if [ "$JAR_ONLY" = "1" ]; then
   if [ -f "$OUT/libext.google.gal.receiver.so" ]; then
     echo "  (the libext.google.gal.receiver.so already in $OUT is from an EARLIER build, not this one)"
@@ -143,6 +144,7 @@ echo "  AAtoKombi.jar                  -> SD custom/java/AAtoKombi.jar"
 if [ -f "$OUT/libkb_dm.so" ] && [ "${CLUSTER_SINK:-0}" = "1" ]; then
   echo "  libkb_dm.so                    -> SD custom/sal/libkb_dm.so  (next to the libgal)"
 fi
+echo "  aatokombi.esd                  -> SD custom/greenmenu/aatokombi.esd  (Toolbox: install custom GEM screens)"
 echo "Then on the unit: Toolbox -> Customisation -> Navi -> Enable AAtoKombi -> reboot."
 
 # --- what this build actually IS (shared with build.ps1) ---------------------------------------

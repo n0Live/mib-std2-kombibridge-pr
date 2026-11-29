@@ -238,6 +238,13 @@ static ClGeom g_geo = { 0u, CLUSTER_RESOLUTION, 800u, 480u,
 #ifndef MAIN_DENSITY
 #define MAIN_DENSITY 0
 #endif
+// The GEM menu's values over these defaults: read from CLUSTER_SETTINGS_FILE at every
+// ServiceDiscoveryResponse (cl_load_settings), so a change applies at the next connection.
+#define CLUSTER_SETTINGS_FILE "/tsd/var/aatokombi/settings"
+#ifndef CLUSTER_DHU
+#define CLUSTER_DHU 0
+#endif
+static u32 g_setClusterDpi=CLUSTER_DENSITY, g_setMainDpi=MAIN_DENSITY, g_setDhu=CLUSTER_DHU?1u:0u;
 #ifndef CLUSTER_DECODER_DEPTH
 #define CLUSTER_DECODER_DEPTH 3
 #endif
@@ -247,6 +254,7 @@ static ClGeom g_geo = { 0u, CLUSTER_RESOLUTION, 800u, 480u,
 
 #include "cluster_video_shm.h"
 #include "sdr_density.h"
+#include "settings_file.h"
 static struct kbcv* g_kv;              // cluster video shared memory, mapped on the first Start
 static volatile u32 g_focusOn;         // 1 = PROJECTED granted on the cluster channel
 static u32 g_guideOnly, g_guideChecked, g_guideMs, g_videoOff, g_videoOffChecked;
@@ -267,7 +275,7 @@ static u8  g_clusterInEp[EP_BYTES] __attribute__((aligned(8)));
 static u8  g_sdrBuf[8192];
 
 struct ClusterProbe {
-  u32 sdrSeen, sdrPatched, sdrLen, sdrMainVideo, sdrMainInput, sdrError, mainDpiStock, mainDpi, inMsgs, inLastId, setups, starts, stops, focusReq, cfgMsgs, frames, idr, other;
+  u32 sdrSeen, sdrPatched, sdrLen, sdrMainVideo, sdrMainInput, sdrError, mainDpiStock, mainDpi, byeSent, inMsgs, inLastId, setups, starts, stops, focusReq, cfgMsgs, frames, idr, other;
   u32 sessionId, setupCodec, lastOtherId, bytes, maxAu, lastTsHi, lastTsLo, sent, sendFail;
   u32 cfgLen, prefixCount, spsCropped, focusChanges, bindReplies, bindReqLen, inputsSent, cmdSeq;
   u32 insetsFile, insets[4], cmdReads, cmdBytes, cmdLines, decodeMode, fullFrame;
@@ -338,9 +346,9 @@ static u8* cl_rewrite_service(u8* o,u8* end,const u8* sv,u32 sn){
       u8 x[4]={(u8)(CLUSTER_FIELD_DISPLAY_ID<<3),0,(u8)(CLUSTER_FIELD_DISPLAY_TYPE<<3),0};
       g_cl.mainDpiStock=sdr_density_of(pl,pn); g_cl.mainDpi=g_cl.mainDpiStock;
       static u8 sink[512];
-      if(MAIN_DENSITY){                            // the head unit screen's density from Config
-        u32 sn2=sdr_set_density(pl,pn,sink,sizeof sink,MAIN_DENSITY);
-        if(sn2){ pl=sink; pn=sn2; g_cl.mainDpi=MAIN_DENSITY; }
+      if(g_setMainDpi){                            // the head unit screen's density (Config / GEM)
+        u32 sn2=sdr_set_density(pl,pn,sink,sizeof sink,g_setMainDpi);
+        if(sn2){ pl=sink; pn=sn2; g_cl.mainDpi=g_setMainDpi; }
       }
       t=cl_ld(t,tmp+sizeof tmp,3,pl,pn,x,4); g_cl.sdrMainVideo++;
     } else if(f==4 && wt==2){
@@ -421,10 +429,17 @@ static void cl_load_insets(u32* in4){
 // 4 year, 5 vehicle_id, 7 head_unit_make, 8 head_unit_model, 9 sw build, 10 sw version.
 // Not verified that current Android Auto versions still honour it; the phone will probably see
 // a new car.
-#ifndef CLUSTER_DHU
-#define CLUSTER_DHU 0
-#endif
-static u32 cl_dhu_on(){ return CLUSTER_DHU ? 1 : 0; }
+static u32 cl_dhu_on(){ return g_setDhu ? 1 : 0; }
+// The settings file's values (or the build's defaults) for this connection.
+static void cl_load_settings(){
+  static char t[1024]; usize n=0;
+  void* f=p_fopen(CLUSTER_SETTINGS_FILE,"r");
+  if(f){ n=p_fread(t,1,sizeof t-1,f); p_fclose(f); }
+  t[n]=0;
+  g_setClusterDpi=sf_get(t,"ClusterMap.DPI",CLUSTER_DENSITY);
+  g_setMainDpi=sf_get(t,"Advanced.HEAD_UNIT_DPI",MAIN_DENSITY);
+  g_setDhu=sf_get(t,"Advanced.DESKTOP_HEAD_UNIT",CLUSTER_DHU?1u:0u);
+}
 static u32 cl_slen(const char* t){ u32 n=0; while(t[n]) n++; return n; }
 static u8* cl_field_str(u8* o,u8* end,u32 field,const char* t){
   u32 n=cl_slen(t); if(o+n+6>end) return 0;
@@ -443,6 +458,7 @@ static u32 cl_rewrite_sdr(const u8* in,u32 n,u8* out,u32 cap){
   cl_choose_geometry();
   *o++=in[0]; *o++=in[1];
   const u8* p=in+2; u32 pn_all=n-2, i=0, f, wt, fs, pn; const u8* pl;
+  cl_load_settings();
   u32 dhu=cl_dhu_on(); g_cl.dhu=dhu;
   while(i<pn_all){
     if(!cl_next(p,pn_all,&i,&f,&wt,&fs,&pl,&pn)) return 0;
@@ -454,7 +470,7 @@ static u32 cl_rewrite_sdr(const u8* in,u32 n,u8* out,u32 cap){
   // cluster video
   u8 vc[64], ms[112], sv[128]; u8* q;
   q=vc; q=cl_field_u(q,1,g_geo.res); q=cl_field_u(q,2,CLUSTER_FRAME_RATE);
-  q=cl_field_u(q,3,CLUSTER_WIDTH_MARGIN); q=cl_field_u(q,4,CLUSTER_HEIGHT_MARGIN); q=cl_field_u(q,5,CLUSTER_DENSITY);
+  q=cl_field_u(q,3,CLUSTER_WIDTH_MARGIN); q=cl_field_u(q,4,CLUSTER_HEIGHT_MARGIN); q=cl_field_u(q,5,g_setClusterDpi);
   q=cl_field_u(q,6,CLUSTER_DECODER_DEPTH);
   q=cl_field_u(q,7,CLUSTER_VIEWING_DISTANCE);
   {
@@ -535,7 +551,7 @@ static void cluster_flush(){
   cl_kv(o,"rd_state=",g_kv?g_kv->rd_state:0); cl_kv(o,"rd_ring_waits=",g_kv?g_kv->rd_ring_waits:0);
   cl_kv(o,"rd_ring_lost=",g_kv?g_kv->rd_ring_lost:0);
   cl_kv(o,"ack_pending=",g_ackPending); cl_kv(o,"ack_consumed=",g_cl.ackConsumed); cl_kv(o,"ack_timeouts=",g_cl.ackTimeouts);
-  cl_kv(o,"focus_gated=",g_cl.focusGated); cl_kv(o,"dhu=",g_cl.dhu); cl_kv(o,"main_dpi_stock=",g_cl.mainDpiStock); cl_kv(o,"main_dpi=",g_cl.mainDpi); cl_kv(o,"cluster_dpi=",CLUSTER_DENSITY); cl_kv(o,"kbps_cap=",CLUSTER_KBPS);
+  cl_kv(o,"focus_gated=",g_cl.focusGated); cl_kv(o,"dhu=",g_cl.dhu); cl_kv(o,"main_dpi_stock=",g_cl.mainDpiStock); cl_kv(o,"main_dpi=",g_cl.mainDpi); cl_kv(o,"bye_sent=",g_cl.byeSent); cl_kv(o,"cluster_dpi=",g_setClusterDpi); cl_kv(o,"kbps_cap=",CLUSTER_KBPS);
   cl_kv(o,"frames=",g_cl.frames); cl_kv(o,"idr=",g_cl.idr); cl_kv(o,"bytes=",g_cl.bytes);
   cl_kv(o,"max_au=",g_cl.maxAu); cl_kv(o,"ts_hi=",g_cl.lastTsHi); cl_kv(o,"ts_lo=",g_cl.lastTsLo);
   cl_kv(o,"sent=",g_cl.sent); cl_kv(o,"send_fail=",g_cl.sendFail);
@@ -568,6 +584,17 @@ static void cl_send_on(u8* ep,u32 type,const u8* body,u32 n){
   g_cl.sent++;
 }
 static void cl_send(u32 type,const u8* body,u32 n){ cl_send_on(g_clusterEp,type,body,n); }
+// The GEM menu's "Reconnect Android Auto": ByeByeRequest {1: reason USER_SELECTION} on the control
+// channel (0), through the cluster endpoint's MessageRouter. The phone ends the session and
+// connects again, with a new ServiceDiscoveryResponse (the menu's densities, identity).
+static void cl_bye(){
+  u8 m[4]={0x00,0x0f,0x08,0x01};
+  if(!ep_open(g_clusterEp)){ g_cl.sendFail++; return; }
+  qout_t q=(qout_t)ref(R_QUEUE_OUT);
+  if(!q){ g_cl.sendFail++; return; }
+  q(*(u32*)(g_clusterEp+lay(L_EP_ROUTER)), 0, m, sizeof m);
+  g_cl.byeSent++;
+}
 static void cl_send_focus_mode(u32 mode,u32 unsolicited){
   u8 b[8]; u8* o=b; o=cl_field_u(o,1,mode); o=cl_field_u(o,2,unsolicited?1:0);
   cl_send(0x8008,b,(u32)(o-b));
@@ -1090,6 +1117,7 @@ static void cl_poll_commands(u32 now){
       g_repCode=(u32)a; g_repMs=(u32)b; g_repT=now; g_repStart=now; if(a) cl_key((u32)a);
     }
     else if(cl_word(c,"video") && cl_parse_int(c,&a)) g_hmiVideo = a?1u:0u;
+    else if(cl_word(c,"reconnect")) cl_bye();
     else if(cl_word(c,"insets")){
       i32 t4[4]; u32 ok=1; for(u32 j=0;j<4;j++) if(!cl_parse_int(c,&t4[j]) || t4[j]<0) ok=0;
       if(ok && g_clStarted && ep_open(g_clusterEp)){ u32 v[4]; for(u32 j=0;j<4;j++) v[j]=(u32)t4[j]; cl_send_live_insets(v); }

@@ -412,7 +412,7 @@ public final class NavMappingTest {
     }
 
     private static void ringContinuity() {
-        int em = de.aatokombi.Config.ManeuverStages.ROUNDABOUT_EXIT_METERS;
+        int em = AANavReader.ROUNDABOUT_EXIT_METERS;
         if (em > 0) {
             eq("exit step close: exit glyph", String.valueOf(AANavReader.exitGlyphNow(12, em, 3)), "true");
             eq("exit step at 1 m: exit glyph", String.valueOf(AANavReader.exitGlyphNow(12, 1, 1)), "true");

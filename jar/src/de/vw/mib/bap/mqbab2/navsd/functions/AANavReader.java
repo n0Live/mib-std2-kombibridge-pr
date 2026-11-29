@@ -89,13 +89,15 @@ public final class AANavReader implements Runnable {
      * ring step before it (route joined on the ring, after a recalculation) is flagged instead, and
      * the caller draws the stock EXIT_ROUNDABOUT glyph. Host-testable, one instance per reader.
      */
+    /** How close the exit must be for exitGlyphNow (m). */
+    static final int ROUNDABOUT_EXIT_METERS = 15;
+
     /**
-     * "Leave the roundabout" (event 12) with the exit Config.ManeuverStages.ROUNDABOUT_EXIT_METERS
-     * or closer: the stock exit glyph instead of the ring. No countdown from the phone (0 m and
-     * 0 s) is not "close".
+     * "Leave the roundabout" (event 12) with the exit ROUNDABOUT_EXIT_METERS or closer: the stock
+     * exit glyph instead of the ring. No countdown from the phone (0 m and 0 s) is not "close".
      */
     static boolean exitGlyphNow(int event, int dist, int time) {
-        int m = Config.ManeuverStages.ROUNDABOUT_EXIT_METERS;
+        int m = ROUNDABOUT_EXIT_METERS;
         if (event != 12 || m <= 0) return false;
         if (dist <= 0 && time <= 0) return false;
         return dist <= m;

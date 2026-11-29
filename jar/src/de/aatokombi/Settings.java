@@ -10,7 +10,7 @@ import de.adi961.miblogger.MIBLogger;
  * Config are the defaults, the ones changed in the menu are kept in FILE ("Group.NAME=value" per
  * line) and win from the next HMI start on. A few entries are read only by the libgal (the
  * densities, the Desktop Head Unit identity): it reads FILE at every connection of the phone.
- * Status lines (STATUS_*) and buttons (ACTION_*) are keys too. Java 1.3 source; never throws.
+ * Status lines (STATUS_*) and actions (ACTION_*, ticked choices that untick themselves) are keys too. Java 1.3 source; never throws.
  */
 public final class Settings {
     private Settings() {}
@@ -182,12 +182,12 @@ public final class Settings {
         write(FILE, format(values, defaults));
     }
 
-    /** Whether key is one of ours (an entry, the template, a status line or a button). */
+    /** Whether key is one of ours (an entry, the template, a status line or an action). */
     public static boolean owns(long key) {
         load();
         int k = (int) key;
         return index(k) >= 0 || k == KEY_TEMPLATE || k == KEY_DEBUG_LOG || (k >= STATUS_FIRST && k <= STATUS_LAST)
-                || k == ACTION_RECONNECT || k == ACTION_COPY_LOGS || k == ACTION_RESET || k == ACTION_TABLE;
+                || isAction(k);
     }
 
     /** The menu reads an int. */
@@ -200,7 +200,7 @@ public final class Settings {
         return i >= 0 ? values[i] : 0;
     }
 
-    /** The menu writes an int (a setting, or a button). */
+    /** The menu writes an int (a setting, or an action). */
     public static void writeInt(long key, int v) {
         load();
         int k = (int) key;
@@ -208,10 +208,14 @@ public final class Settings {
         try {
             if (k == KEY_TEMPLATE) { ClusterInsets.set(v); return; }
             if (k == KEY_DEBUG_LOG) { k = 9062; v = v != 0 ? MIBLogger.DEBUG : MIBLogger.INFO; }
-            if (k == ACTION_RECONNECT) { reconnect(); return; }
-            if (k == ACTION_COPY_LOGS) { lastAction = LogCopy.copy(); return; }
-            if (k == ACTION_RESET) { reset(); return; }
-            if (k == ACTION_TABLE) { lastAction = ClusterInsets.restoreTable(); return; }
+            if (isAction(k)) {
+                if (v == 0 || !firstWrite(k)) return;
+                if (k == ACTION_RECONNECT) reconnect();
+                else if (k == ACTION_COPY_LOGS) lastAction = LogCopy.copy();
+                else if (k == ACTION_RESET) reset();
+                else lastAction = ClusterInsets.restoreTable();
+                return;
+            }
             synchronized (Settings.class) {
                 int i = index(k);
                 if (i < 0) return;
@@ -223,6 +227,22 @@ public final class Settings {
         } catch (Throwable t) {
             Quiet.note("Settings#3", t);
         }
+    }
+
+    private static boolean isAction(int k) {
+        return k == ACTION_RECONNECT || k == ACTION_COPY_LOGS || k == ACTION_RESET || k == ACTION_TABLE;
+    }
+
+    private static int lastActionKey;
+    private static long lastActionTime;
+
+    /** The menu writes each value twice: an action runs once per tick. */
+    private static synchronized boolean firstWrite(int k) {
+        long now = System.currentTimeMillis();
+        if (k == lastActionKey && now - lastActionTime < 2000) return false;
+        lastActionKey = k;
+        lastActionTime = now;
+        return true;
     }
 
     /** What has to follow a change at once. */

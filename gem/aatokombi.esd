@@ -4,8 +4,13 @@
 #
 # Main -> AAtoKombi. The values are answered by the HMI itself (namespace "hmi 0x01be00df",
 # the GEMExchange shadow in AAtoKombi.jar, keys 9001.. in de.aatokombi.Settings). A change
-# applies at once, unless the label says otherwise, and is kept in /tsd/var/aatokombi/settings.
-# Built and installed with AAtoKombi (dist/esd/aatokombi.esd -> /tsd/etc/persistence/esd/).
+# applies at once, unless the screen says otherwise, and is kept in /tsd/var/aatokombi/settings.
+# Built with AAtoKombi: dist/aatokombi.esd -> SD custom/greenmenu/.
+#
+# Labels of choices, lists and sliders stay short (about 34 characters: the value is drawn after
+# them); longer explanations are separate text lines (keyValue with an empty sys value).
+# Actions are choices too: a "button" in the hmi namespace never reaches the HMI. Ticking one
+# runs the action; it unticks itself.
 #
 ###########################################################################################
 screen AAtoKombi Main
@@ -29,14 +34,24 @@ keyValue
 screen AAtoKombi_Cluster_map AAtoKombi
 ###########################################################################################
 
+keyValue
+    value   String sys 0x00000000 0
+    label   "Modes: AA map -> arrows -> stock map"
+    poll    0
+
 choice
     value   hmi 0x01be00df 9001
-    label   "Cluster modes: AA map -> arrows -> stock map"
+    label   "Switch the modes"
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Mode key is held; OK: in the zoom window"
     poll    0
 
 BIOSCtrl
     value   int hmi 0x01be00df 9002
-    label   "Mode key (held; OK: pressed in the zoom window)"
+    label   "Mode key"
     entry   "None"              0
     entry   "Volume roller"     1
     entry   "Back"              2
@@ -52,22 +67,42 @@ BIOSCtrl
 
 choice
     value   hmi 0x01be00df 9003
-    label   "Start on the map (else on the arrows)"
+    label   "Start on the map"
     poll    0
 
 choice
     value   hmi 0x01be00df 9004
-    label   "AA map only during route guidance"
+    label   "AA map only during guidance"
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "No plate above the AA map:"
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "no street, ETA and lanes there"
     poll    0
 
 choice
     value   hmi 0x01be00df 9005
-    label   "No plate (street, ETA, lanes) above the AA map"
+    label   "No plate above the AA map"
     poll    0
 
 ###########################################################################################
 screen AAtoKombi_Insets AAtoKombi
 ###########################################################################################
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Scale on the AA map shows the template:"
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "hide -, narrow 50, medium 100, wide 200 m"
+    poll    0
 
 BIOSCtrl
     value   int hmi 0x01be00df 9012
@@ -80,7 +115,7 @@ BIOSCtrl
 
 BIOSCtrl
     value   int hmi 0x01be00df 9011
-    label   "Template key on the AA map"
+    label   "Template key"
     entry   "None"      0
     entry   "Zoom"      1
     entry   "OK"        2
@@ -96,27 +131,43 @@ keyValue
     label   "Template, insets sent:"
     poll    1000
 
-button
-    value   hmi 0x01be00df 9073 1
-    label   "Restore the default insets table"
+choice
+    value   hmi 0x01be00df 9073
+    label   "Restore the default table"
+    poll    1000
 
 ###########################################################################################
 screen AAtoKombi_Manoeuvre AAtoKombi
 ###########################################################################################
 
+keyValue
+    value   String sys 0x00000000 0
+    label   "Far from the manoeuvre: arrow straight,"
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "then the prepare glyph"
+    poll    0
+
 choice
     value   hmi 0x01be00df 9021
-    label   "Follow-street stage (arrow straight while far)"
+    label   "Follow-street stage"
     poll    0
 
 choice
     value   hmi 0x01be00df 9022
-    label   "Prepare stage (prepare glyph before the manoeuvre)"
+    label   "Prepare stage"
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Manoeuvre is drawn from (m or s):"
     poll    0
 
 BIOSCtrl
     value   int hmi 0x01be00df 9023
-    label   "Manoeuvre shown from (m)"
+    label   "Manoeuvre from (m)"
     entry   "100"   100
     entry   "200"   200
     entry   "300"   300
@@ -130,7 +181,7 @@ BIOSCtrl
 
 BIOSCtrl
     value   int hmi 0x01be00df 9024
-    label   "Manoeuvre shown from (s)"
+    label   "Manoeuvre from (s)"
     entry   "10"    10
     entry   "20"    20
     entry   "30"    30
@@ -140,9 +191,14 @@ BIOSCtrl
     entry   "120"   120
     poll    0
 
+keyValue
+    value   String sys 0x00000000 0
+    label   "Prepare glyph is drawn from (m or s):"
+    poll    0
+
 BIOSCtrl
     value   int hmi 0x01be00df 9025
-    label   "Prepare stage from (m)"
+    label   "Prepare from (m)"
     entry   "Off"   0
     entry   "500"   500
     entry   "800"   800
@@ -154,7 +210,7 @@ BIOSCtrl
 
 BIOSCtrl
     value   int hmi 0x01be00df 9026
-    label   "Prepare stage from (s)"
+    label   "Prepare from (s)"
     entry   "Off"   0
     entry   "40"    40
     entry   "60"    60
@@ -168,9 +224,14 @@ BIOSCtrl
 screen AAtoKombi_Navigation AAtoKombi
 ###########################################################################################
 
+keyValue
+    value   String sys 0x00000000 0
+    label   "Applied after a restart of the unit:"
+    poll    0
+
 choice
     value   hmi 0x01be00df 9031
-    label   "AA navigation on the cluster (after a restart)"
+    label   "AA navigation on the cluster"
     poll    0
 
 choice
@@ -185,21 +246,36 @@ choice
 
 choice
     value   hmi 0x01be00df 9034
-    label   "Junction and roundabout schematic"
+    label   "Junction schematic"
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "Stock placeholder on the cluster:"
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "'Navigation on the mobile device is active'"
     poll    0
 
 choice
     value   hmi 0x01be00df 9035
-    label   "No 'navigation on the phone' placeholder"
+    label   "Hide the placeholder"
     poll    0
 
 ###########################################################################################
 screen AAtoKombi_Media AAtoKombi
 ###########################################################################################
 
+keyValue
+    value   String sys 0x00000000 0
+    label   "Applied after a restart of the unit:"
+    poll    0
+
 choice
     value   hmi 0x01be00df 9041
-    label   "Now playing on the cluster (after a restart)"
+    label   "Now playing on the cluster"
     poll    0
 
 choice
@@ -216,26 +292,42 @@ choice
 screen AAtoKombi_Connection AAtoKombi
 ###########################################################################################
 
+keyValue
+    value   String sys 0x00000000 0
+    label   "Applied at the next connection:"
+    poll    0
+
+keyValue
+    value   String sys 0x00000000 0
+    label   "use Reconnect Android Auto below"
+    poll    0
+
 slider
     value   hmi 0x01be00df 9051
     limits  absolute 60 320
     label   "Cluster DPI"
     poll    0
 
+keyValue
+    value   String sys 0x00000000 0
+    label   "Head unit DPI: 0 = the unit's own value"
+    poll    0
+
 slider
     value   hmi 0x01be00df 9052
     limits  absolute 0 400
-    label   "Head unit DPI (0 = the unit's own)"
+    label   "Head unit DPI"
     poll    0
 
 choice
     value   hmi 0x01be00df 9053
-    label   "Present as Desktop Head Unit"
+    label   "Desktop Head Unit identity"
     poll    0
 
-button
-    value   hmi 0x01be00df 9059 1
-    label   "Reconnect Android Auto (applies the values above)"
+choice
+    value   hmi 0x01be00df 9059
+    label   "Reconnect Android Auto"
+    poll    1000
 
 keyValue
     value   String hmi 0x01be00df 9105
@@ -253,16 +345,18 @@ screen AAtoKombi_Tools AAtoKombi
 
 choice
     value   hmi 0x01be00df 9061
-    label   "Debug log (RAM, /dev/shmem/aatokombi.log)"
+    label   "Debug log"
     poll    0
 
-button
-    value   hmi 0x01be00df 9071 1
-    label   "Copy logs to SD card / USB stick"
+choice
+    value   hmi 0x01be00df 9071
+    label   "Copy logs to SD / USB"
+    poll    1000
 
-button
-    value   hmi 0x01be00df 9072 1
-    label   "Reset all settings to the build's values"
+choice
+    value   hmi 0x01be00df 9072
+    label   "Reset all settings"
+    poll    1000
 
 keyValue
     value   String hmi 0x01be00df 9107

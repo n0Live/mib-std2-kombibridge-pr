@@ -638,29 +638,6 @@
     "method verifiedBapBargraphSetting()I": "ce19c6d191cfe3c5502d"
    }
   },
-  "de/vw/mib/bap/mqbab2/navsd/functions/FunctionList": {
-   "class": "4ab961147215b7a8b798",
-   "head": "57fa03fb29014aba8318",
-   "members": {
-    "field class$de$vw$mib$bap$mqbab2$generated$navsd$serializer$FunctionList_Status:Ljava/lang/Class;": "d2d7bbf26cca023fbacc",
-    "method <init>()V": "6770a9b5971ac861730d",
-    "method ackProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "0ec907ae1a172649dd0e",
-    "method class$(Ljava/lang/String;)Ljava/lang/Class;": "853d71ea34a464c20531",
-    "method dequeueBAPEntity()Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/FunctionList_Status;": "f0785628eab38dbe40e3",
-    "method errorAcknowledge()V": "ef0703c818f19d1f209f",
-    "method getFunctionId()I": "f2aa84c3193a6aff7b14",
-    "method getProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "0ec907ae1a172649dd0e",
-    "method indicationError(ILde/vw/mib/bap/functions/BAPFunctionListener;)V": "ef0703c818f19d1f209f",
-    "method init(Lde/vw/mib/bap/mqbab2/common/api/stages/BAPStageInitializer;)Lde/vw/mib/bap/datatypes/BAPEntity;": "5638fc106cf599f07bdc",
-    "method initialize(Z)V": "ef0703c818f19d1f209f",
-    "method process(I)V": "ef0703c818f19d1f209f",
-    "method requestAcknowledge()V": "ef0703c818f19d1f209f",
-    "method setFunctionData(Lde/vw/mib/bap/mqbab2/common/api/stages/BAPStage;Ljava/lang/Object;)V": "ef0703c818f19d1f209f",
-    "method setGetProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "0ec907ae1a172649dd0e",
-    "method uninitialize()V": "ef0703c818f19d1f209f",
-    "method usedFunctionList()Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/FunctionList_Status;": "a8ba39d42d6fe8a31fa4"
-   }
-  },
   "de/vw/mib/bap/mqbab2/navsd/functions/LaneGuidance": {
    "class": "3fe0dcf9616332807ebf",
    "head": "c7ae11e3461953496692",
@@ -746,61 +723,6 @@
     "method validateManeuverData(IILjava/lang/String;I)Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/ManeuverDescriptor_Status$Maneuver_1;": "d9d18d7192de0289fcb0"
    }
   },
-  "de/vw/mib/bap/mqbab2/navsd/functions/MapColorAndType": {
-   "class": "e91a20d39e3ad3838ace",
-   "head": "de9036aa6b2c74877609",
-   "members": {
-    "field NAVIGATION_LISTENER_IDS:[I": "d49abb334e4419dee72b",
-    "field SYSTEM_LISTENER_IDS:[I": "d49abb334e4419dee72b",
-    "field class$de$vw$mib$bap$mqbab2$generated$navsd$serializer$MapColorAndType_Status:Ljava/lang/Class;": "d2d7bbf26cca023fbacc",
-    "method <clinit>()V": "31a069593d2c01a391c1",
-    "method <init>()V": "6770a9b5971ac861730d",
-    "method ackProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "0ec907ae1a172649dd0e",
-    "method bapSetGetParametersValid(Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/MapColorAndType_SetGet;)Z": "25b3d2487d0c9fefdd2e",
-    "method class$(Ljava/lang/String;)Ljava/lang/Class;": "853d71ea34a464c20531",
-    "method computeMapColorAndTypeStatus()Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/MapColorAndType_Status;": "9113f58c7b486d24edd7",
-    "method dequeueBAPEntity()Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/MapColorAndType_Status;": "e0cb1a7b619b343495a4",
-    "method errorAcknowledge()V": "ef0703c818f19d1f209f",
-    "method getBapActiveMapType()I": "180c5cd977cdbd02d95e",
-    "method getBapMapColor()I": "b4ae9a10bce95c3ea3c3",
-    "method getFunctionId()I": "81e1d134dd4c13204e9a",
-    "method getProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "0ec907ae1a172649dd0e",
-    "method indicationError(ILde/vw/mib/bap/functions/BAPFunctionListener;)V": "ef0703c818f19d1f209f",
-    "method init(Lde/vw/mib/bap/mqbab2/common/api/stages/BAPStageInitializer;)Lde/vw/mib/bap/datatypes/BAPEntity;": "d273337b733277694f63",
-    "method initialize(Z)V": "ef0703c818f19d1f209f",
-    "method process(I)V": "feed5cd35c38abca1cb5",
-    "method processHMIEvent(I)V": "ef0703c818f19d1f209f",
-    "method requestAcknowledge()V": "ef0703c818f19d1f209f",
-    "method setBapSupportedMapTypes(Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/MapColorAndType_Status$SupportedMapTypes;)V": "fc8a0ba0736937b6b71d",
-    "method setFunctionData(Lde/vw/mib/bap/mqbab2/common/api/stages/BAPStage;Ljava/lang/Object;)V": "ef0703c818f19d1f209f",
-    "method setGetProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "f7ad560e7d7085e3e238",
-    "method uninitialize()V": "f0891a4c57ed0b7a9fba",
-    "method updateNavigationData(Lde/vw/mib/bap/mqbab2/common/api/navigation/NavigationService;I)V": "ddbda0c0fef013976780",
-    "method updateSystemData(Lde/vw/mib/bap/mqbab2/common/api/system/SystemService;I)V": "ddbda0c0fef013976780"
-   }
-  },
-  "de/vw/mib/bap/mqbab2/navsd/functions/MapPresentation": {
-   "class": "1a567210654a01c239ae",
-   "head": "a9c4f4ea0a9625c54d29",
-   "members": {
-    "field class$de$vw$mib$bap$mqbab2$generated$navsd$serializer$Map_Presentation_Status:Ljava/lang/Class;": "d2d7bbf26cca023fbacc",
-    "method <init>()V": "6770a9b5971ac861730d",
-    "method ackProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "ef0703c818f19d1f209f",
-    "method class$(Ljava/lang/String;)Ljava/lang/Class;": "853d71ea34a464c20531",
-    "method dequeueBAPEntity()Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/Map_Presentation_Status;": "39efd146afa6c1f75e21",
-    "method errorAcknowledge()V": "ef0703c818f19d1f209f",
-    "method getFunctionId()I": "3b969e93a7a5302cc9a4",
-    "method getProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "ef0703c818f19d1f209f",
-    "method indicationError(ILde/vw/mib/bap/functions/BAPFunctionListener;)V": "ef0703c818f19d1f209f",
-    "method init(Lde/vw/mib/bap/mqbab2/common/api/stages/BAPStageInitializer;)Lde/vw/mib/bap/datatypes/BAPEntity;": "640beab758df5fd826e9",
-    "method initialize(Z)V": "ef0703c818f19d1f209f",
-    "method process(I)V": "ef0703c818f19d1f209f",
-    "method requestAcknowledge()V": "ef0703c818f19d1f209f",
-    "method setFunctionData(Lde/vw/mib/bap/mqbab2/common/api/stages/BAPStage;Ljava/lang/Object;)V": "ef0703c818f19d1f209f",
-    "method setGetProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "ef0703c818f19d1f209f",
-    "method uninitialize()V": "ef0703c818f19d1f209f"
-   }
-  },
   "de/vw/mib/bap/mqbab2/navsd/functions/MapScale": {
    "class": "6d823df987060209eff6",
    "head": "56b53752d722d4b12a61",
@@ -843,41 +765,6 @@
     "method updateNavigationData(Lde/vw/mib/bap/mqbab2/common/api/navigation/NavigationService;I)V": "b30584446eb25a01f9ab"
    }
   },
-  "de/vw/mib/bap/mqbab2/navsd/functions/MapViewAndOrientation": {
-   "class": "003c9fbec9ef3394fef2",
-   "head": "18bd48fc7abeb9fbe225",
-   "members": {
-    "field NAVIGATION_LISTENER_IDS:[I": "d49abb334e4419dee72b",
-    "field class$de$vw$mib$bap$mqbab2$generated$navsd$serializer$MapViewAndOrientation_Status:Ljava/lang/Class;": "d2d7bbf26cca023fbacc",
-    "method <clinit>()V": "84e516003c4119ceb2d3",
-    "method <init>()V": "6770a9b5971ac861730d",
-    "method ackProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "0ec907ae1a172649dd0e",
-    "method class$(Ljava/lang/String;)Ljava/lang/Class;": "853d71ea34a464c20531",
-    "method computeBapMapViewStatus()Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/MapViewAndOrientation_Status;": "1327dea2557363470bbb",
-    "method dequeueBAPEntity()Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/MapViewAndOrientation_Status;": "3c11382dc9e3fd4f5caf",
-    "method errorAcknowledge()V": "ef0703c818f19d1f209f",
-    "method getBapActiveMapView()I": "0477a84e2d8ccdff271e",
-    "method getBapGoogleMapcanBeModified()Z": "25b3d2487d0c9fefdd2e",
-    "method getBapIsSupplementaryMapViewVisible()Z": "25b3d2487d0c9fefdd2e",
-    "method getBapLvdsMapIsVisible()Z": "25b3d2487d0c9fefdd2e",
-    "method getBapMapOrientation()I": "ee45e8a0f28ae650decf",
-    "method getBapSupplementaryMapView()I": "25b3d2487d0c9fefdd2e",
-    "method getFunctionId()I": "a2f54dd4386ae9fa4dcd",
-    "method getProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "0ec907ae1a172649dd0e",
-    "method indicationError(ILde/vw/mib/bap/functions/BAPFunctionListener;)V": "ef0703c818f19d1f209f",
-    "method init(Lde/vw/mib/bap/mqbab2/common/api/stages/BAPStageInitializer;)Lde/vw/mib/bap/datatypes/BAPEntity;": "bc8d6e234da894aa913b",
-    "method initialize(Z)V": "ef0703c818f19d1f209f",
-    "method process(I)V": "1aba04f18abc0259e938",
-    "method processHMIEvent(I)V": "ef0703c818f19d1f209f",
-    "method requestAcknowledge()V": "ef0703c818f19d1f209f",
-    "method setBapSupportedMapViews(Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/MapViewAndOrientation_Status$SupportedMapViews;)V": "6c21b3b8271cfad4985a",
-    "method setBapSupportedSupplementaryMapViews(Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/MapViewAndOrientation_Status$SupportedSupplementaryMapViews;)V": "7683544c703963ca7da2",
-    "method setFunctionData(Lde/vw/mib/bap/mqbab2/common/api/stages/BAPStage;Ljava/lang/Object;)V": "ef0703c818f19d1f209f",
-    "method setGetProperty(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/PropertyListener;)V": "f2be268bd3bf8b107e57",
-    "method uninitialize()V": "c382a04cfc7d87cedf1c",
-    "method updateNavigationData(Lde/vw/mib/bap/mqbab2/common/api/navigation/NavigationService;I)V": "ef5cf51286afa49ab30d"
-   }
-  },
   "de/vw/mib/bap/mqbab2/navsd/functions/RGStatus": {
    "class": "5f2d7c14290213de9053",
    "head": "f1e231ea97f2efd99887",
@@ -907,36 +794,6 @@
     "method setRouteGuidanceStatus(Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/RG_Status_Status;)V": "0448e6d9575217a724e6",
     "method uninitialize()V": "b33385f09d085142e5e0",
     "method updateNavigationData(Lde/vw/mib/bap/mqbab2/common/api/navigation/NavigationService;I)V": "fe9525c1d9e9d072e08f"
-   }
-  },
-  "de/vw/mib/bap/mqbab2/navsd/functions/RepeatLastNavAnnouncement": {
-   "class": "b06bf58479b025d78dbc",
-   "head": "578956c6a5d245b116c5",
-   "members": {
-    "field ACTION_STATUS_ACTIVE:I": "df15748d34557e7b47be",
-    "field ACTION_STATUS_IDLE:I": "e6471952cae7affeb96e",
-    "field NAVIGATION_LISTENER_IDS:[I": "d49abb334e4419dee72b",
-    "field class$de$vw$mib$bap$mqbab2$generated$navsd$serializer$RepeatLastNavAnnouncement_Result:Ljava/lang/Class;": "d2d7bbf26cca023fbacc",
-    "field currentActionStatus:I": "bd3b3169bb6d6c4ba6f4",
-    "method <clinit>()V": "b21110e1b1f2b2901804",
-    "method <init>()V": "a5a6cb5e1d35211c77d5",
-    "method abortResult(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/MethodListener;)V": "5f82caf072c2c788d705",
-    "method class$(Ljava/lang/String;)Ljava/lang/Class;": "853d71ea34a464c20531",
-    "method dequeueBAPEntity()Lde/vw/mib/bap/mqbab2/generated/navsd/serializer/RepeatLastNavAnnouncement_Result;": "9daf134fdd5c8594620c",
-    "method errorAcknowledge()V": "ef0703c818f19d1f209f",
-    "method getFunctionId()I": "8a64731e0597ef17c01f",
-    "method indicationError(ILde/vw/mib/bap/functions/BAPFunctionListener;)V": "ef0703c818f19d1f209f",
-    "method init(Lde/vw/mib/bap/mqbab2/common/api/stages/BAPStageInitializer;)Lde/vw/mib/bap/datatypes/BAPEntity;": "1734d172416795884b40",
-    "method initialize(Z)V": "46dcbccc916876e6b70e",
-    "method process(I)V": "34a877125dc99c6d50ba",
-    "method processHMIEvent(I)V": "ef0703c818f19d1f209f",
-    "method requestAcknowledge()V": "ef0703c818f19d1f209f",
-    "method sendResult(I)V": "04138da96f110894a4d7",
-    "method sendResult(Lde/vw/mib/bap/functions/MethodListener;I)V": "feb941d6bb2fd7e6e5fc",
-    "method setFunctionData(Lde/vw/mib/bap/mqbab2/common/api/stages/BAPStage;Ljava/lang/Object;)V": "ef0703c818f19d1f209f",
-    "method startResult(Lde/vw/mib/bap/datatypes/BAPEntity;Lde/vw/mib/bap/functions/MethodListener;)V": "b27d23ff7f3bd308a2e0",
-    "method uninitialize()V": "0739917f6e1a018507a2",
-    "method updateNavigationData(Lde/vw/mib/bap/mqbab2/common/api/navigation/NavigationService;I)V": "830dc7f273fa1da825a2"
    }
   },
   "de/vw/mib/bap/mqbab2/navsd/functions/TimeToDestination": {

@@ -180,6 +180,13 @@ public final class ClusterInsets {
         }
     }
 
+    /** The menu's "Restore the default insets table": the build's table onto the unit. */
+    public static String restoreTable() {
+        write(TABLE_FILE, AppInsetsDefault.TEXT);
+        ClusterVideo.log("insets table: the build's default restored (GEM)");
+        return "Default insets table restored";
+    }
+
     /** The whole file as text, null when it is missing or unreadable. */
     private static String read(String path) {
         java.io.FileInputStream in = null;

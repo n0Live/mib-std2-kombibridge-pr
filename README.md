@@ -229,7 +229,9 @@ resolves its per-build addresses from the file you pass, and the jar is rebuilt 
 Put the two `dist/` outputs onto the toolbox SD card, then run the toolbox's Enable step:
 - copy `dist/AAtoKombi.jar` to the SD `custom/java/` folder,
 - copy `dist/libext.google.gal.receiver.so` to the SD `custom/sal/` folder,
-- only for the Android Auto map on the cluster: copy `dist/libkb_dm.so` next to it, to `custom/sal/`.
+- only for the Android Auto map on the cluster: copy `dist/libkb_dm.so` next to it, to `custom/sal/`,
+- for the settings screens in the Green Engineering Menu: copy `dist/aatokombi.esd` to the SD
+  `custom/greenmenu/` folder and install it with the toolbox's custom Green Engineering Menu step.
 
 The Enable step then installs the jar onto the HMI `-Xbootclasspath/p` (in `runHMI.sh`) and swaps in
 the patched libgal (keeping a backup of the original). With `libkb_dm.so` next to the libgal it also
@@ -276,6 +278,13 @@ The defaults just work. All build-time switches live in one file —
   active"* cluster placeholder. Default on. `Advanced.DESKTOP_HEAD_UNIT` — present the head unit
   as Google's Desktop Head Unit, so Android Auto runs sideloaded apps (only with `ClusterMap.ENABLED`;
   default off). `Advanced.LOG_LEVEL` — log verbosity (`TRACE` … `SILENT`).
+
+Most of these can also be changed on the unit, without a rebuild: Green Engineering Menu →
+**AAtoKombi** (sub-screens Cluster map, Insets, Manoeuvre, Navigation, Media, Connection, Tools;
+`gem/aatokombi.esd`, answered by the jar, `de.aatokombi.Settings`). A change applies at once
+(navigation / media on-off after a restart; the densities and the Desktop Head Unit identity at the
+next connection: *Reconnect Android Auto* on the Connection screen) and is kept in
+`/tsd/var/aatokombi/settings`; *Reset all settings* goes back to the values of `Config.java`.
 
 Deeper build notes: [`docs/`](docs/) and [`shim/README.md`](shim/README.md).
 

@@ -8,9 +8,8 @@ import de.vw.mib.asl.framework.internal.framework.dsi.util.Utils;
  * Diagnostics: every DSI KeyPanel call the HMI framework receives, at the point where it enters
  * the Java side, before any listener sees it.
  *
- * The MHI2 counterpart hooks de.esolutions.fw.dsi.keypanel.DSIKeyPanelDispatcher (zakklmv/MHI2-
- * CarPlay-AndroidAuto-VC-Maps, src/vcdiag). MIB2 STD2 has no such class: its DSI replies reach the
- * listeners through the framework's DSI skeleton (DSINotificationListenerInvokationHandler /
+ * On MIB2 High the same point is de.esolutions.fw.dsi.keypanel.DSIKeyPanelDispatcher. MIB2 STD2
+ * has no such class: its DSI replies reach the listeners through the framework's DSI skeleton (DSINotificationListenerInvokationHandler /
  * DSIResponseListenerInvocationHandler), which first calls every DSIProxyDebugInterceptor
  * registered with DSIProxy.addDebugInterceptor. A notification reaches the debug interceptors
  * BEFORE the skeleton drops it (invalid valid-flag, full dispatcher queue), so this sees more than

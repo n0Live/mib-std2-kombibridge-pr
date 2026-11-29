@@ -100,8 +100,8 @@ public final class ModStateTest {
                 && ClusterInsets.parse("medium\n") == 2 && ClusterInsets.parse(" wide ") == 3);
         ok("unknown template word", ClusterInsets.parse("huge") == -1 && ClusterInsets.parse(null) == -1);
         ok("names", "hide".equals(ClusterInsets.name(0)) && "wide".equals(ClusterInsets.name(3)));
-        ok("scales", ClusterInsets.scale(ClusterInsets.HIDE) == 0 && ClusterInsets.scale(ClusterInsets.NARROW) == 50
-                && ClusterInsets.scale(ClusterInsets.MEDIUM) == 100 && ClusterInsets.scale(ClusterInsets.WIDE) == 200);
+        ok("scales", ClusterInsets.scale(ClusterInsets.HIDE) == 0 && ClusterInsets.scale(ClusterInsets.NARROW) == 500
+                && ClusterInsets.scale(ClusterInsets.MEDIUM) == 1000 && ClusterInsets.scale(ClusterInsets.WIDE) == 2000);
         String b = AppInsetsDefault.TEXT;
         ok("the build's table starts with the header", b.startsWith(ClusterInsets.HEADER));
         ok("the build's table has a default line per template", b.indexOf("default hide") >= 0 && b.indexOf("default narrow") >= 0

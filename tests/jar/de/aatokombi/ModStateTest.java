@@ -160,7 +160,7 @@ public final class ModStateTest {
             if (!Settings.owns(k)) { all = false; System.out.println("    not a Settings key: " + k); }
         }
         ok("every GEM key (" + keys + ") is a Settings key", all && keys > 20);
-        // a button's value without a type is written as a string: hmi, namespace, key, value
+        // a button's value is an int ("value int hmi ns key 1"); without "int" GEM writes a string
         boolean buttons = esd != null;
         int count = 0;
         p = 0;
@@ -169,9 +169,9 @@ public final class ModStateTest {
             int s = esd.indexOf("value", p), e = esd.indexOf('\n', s);
             String[] t = esd.substring(s, e).trim().split("\\s+");
             count++;
-            if (t.length != 5 || !"hmi".equals(t[1])) { buttons = false; System.out.println("    button: " + esd.substring(s, e)); }
+            if (t.length != 6 || !"int".equals(t[1]) || !"hmi".equals(t[2])) { buttons = false; System.out.println("    button: " + esd.substring(s, e)); }
         }
-        ok("buttons (" + count + ") write a string value", buttons && count == 4);
+        ok("buttons (" + count + ") write an int value", buttons && count == 4);
         Settings.writeString(9001, "x");   // not a number: logged, nothing written
     }
 

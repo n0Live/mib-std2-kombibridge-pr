@@ -9,7 +9,8 @@
 #
 # Labels of choices, lists and sliders stay short (about 34 characters: the value is drawn after
 # them); explanations are separate text lines (keyValue with an empty sys value), up to 80.
-# Actions are buttons: "value hmi ns key 1" without a type, so GEM writes "1" as a string.
+# Actions are buttons with an int value ("value int hmi ns key 1"): GEM writes it as an int,
+# like a choice. Without "int" it writes the value as a string.
 #
 ###########################################################################################
 screen AAtoKombi Main
@@ -121,7 +122,7 @@ keyValue
     poll    1000
 
 button
-    value   hmi 0x01be00df 9073 1
+    value   int hmi 0x01be00df 9073 1
     label   "Restore the default table"
 
 ###########################################################################################
@@ -298,7 +299,7 @@ choice
     poll    0
 
 button
-    value   hmi 0x01be00df 9059 1
+    value   int hmi 0x01be00df 9059 1
     label   "Reconnect Android Auto"
 
 keyValue
@@ -321,11 +322,11 @@ choice
     poll    0
 
 button
-    value   hmi 0x01be00df 9071 1
+    value   int hmi 0x01be00df 9071 1
     label   "Copy logs to SD / USB"
 
 button
-    value   hmi 0x01be00df 9072 1
+    value   int hmi 0x01be00df 9072 1
     label   "Reset all settings"
 
 keyValue

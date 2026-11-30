@@ -8,7 +8,7 @@
 # Built with AAtoKombi: dist/aatokombi.esd -> SD custom/greenmenu/.
 #
 # Labels of choices, lists and sliders stay short (about 34 characters: the value is drawn after
-# them); explanations are separate text lines (keyValue with an empty sys value), up to 80.
+# them); explanations are separate text lines (keyValue with an empty sys value), up to 66.
 # Actions are buttons with an int value ("value int hmi ns key 1"): GEM writes it as an int,
 # like a choice. Without "int" it writes the value as a string.
 #
@@ -77,7 +77,7 @@ choice
 
 keyValue
     value   String sys 0x00000000 0
-    label   "No stock guidance plate above the AA map: no street, ETA and lanes there"
+    label   "No stock guidance plate on the AA map: no street, ETA, lanes"
     poll    0
 
 choice
@@ -91,7 +91,7 @@ screen AAtoKombi_Insets AAtoKombi
 
 keyValue
     value   String sys 0x00000000 0
-    label   "The AA map scale shows the template: hide -, narrow 50, medium 100, wide 200 m"
+    label   "AA map scale = template: hide -, narrow 50, medium 100, wide 200 m"
     poll    0
 
 BIOSCtrl
@@ -146,7 +146,7 @@ choice
 
 keyValue
     value   String sys 0x00000000 0
-    label   "The manoeuvre is drawn from this distance or time, whichever comes first:"
+    label   "Manoeuvre from this distance or time, whichever comes first:"
     poll    0
 
 BIOSCtrl
@@ -177,7 +177,7 @@ BIOSCtrl
 
 keyValue
     value   String sys 0x00000000 0
-    label   "The prepare glyph is drawn from this distance or time, whichever comes first:"
+    label   "Prepare glyph from this distance or time, whichever comes first:"
     poll    0
 
 BIOSCtrl
@@ -235,7 +235,7 @@ choice
 
 keyValue
     value   String sys 0x00000000 0
-    label   "Stock placeholder on the cluster: 'Navigation on the mobile device is active'"
+    label   "Stock cluster text 'Navigation on the mobile device is active'"
     poll    0
 
 choice
@@ -304,7 +304,7 @@ button
 
 keyValue
     value   String hmi 0x01be00df 9105
-    label   "Now:"
+    label   "Now (unit: set/own):"
     poll    1000
 
 keyValue

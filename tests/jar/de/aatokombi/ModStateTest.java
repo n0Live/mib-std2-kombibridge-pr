@@ -160,6 +160,19 @@ public final class ModStateTest {
             if (!Settings.owns(k)) { all = false; System.out.println("    not a Settings key: " + k); }
         }
         ok("every GEM key (" + keys + ") is a Settings key", all && keys > 20);
+        // a button's value without a type is written as a string: hmi, namespace, key, value
+        boolean buttons = esd != null;
+        int count = 0;
+        p = 0;
+        while (esd != null && (p = esd.indexOf("\nbutton\n", p)) >= 0) {
+            p += 8;
+            int s = esd.indexOf("value", p), e = esd.indexOf('\n', s);
+            String[] t = esd.substring(s, e).trim().split("\\s+");
+            count++;
+            if (t.length != 5 || !"hmi".equals(t[1])) { buttons = false; System.out.println("    button: " + esd.substring(s, e)); }
+        }
+        ok("buttons (" + count + ") write a string value", buttons && count == 4);
+        Settings.writeString(9001, "x");   // not a number: logged, nothing written
     }
 
     private static void modeKey() {

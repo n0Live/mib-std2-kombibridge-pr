@@ -215,6 +215,11 @@ public final class GEMExchange implements DSIPersistence {
     public void writeString(int n, long l, String string) {
         if (this.mListener != null) {
             if (n == NAMESPACE) {
+                if (mod(n, l)) {   // a GEM "button" without a type writes its value as a string
+                    de.aatokombi.Settings.writeString(l, string);
+                    this.mListener.writeString(n, l, 0);
+                    return;
+                }
                 this.errorWrongKey(n, l);
                 this.mListener.writeString(n, l, 2);
             } else {

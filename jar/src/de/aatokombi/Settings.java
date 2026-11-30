@@ -10,7 +10,7 @@ import de.adi961.miblogger.MIBLogger;
  * Config are the defaults, the ones changed in the menu are kept in FILE ("Group.NAME=value" per
  * line) and win from the next HMI start on. A few entries are read only by the libgal (the
  * densities, the Desktop Head Unit identity): it reads FILE at every connection of the phone.
- * Status lines (STATUS_*) and actions (ACTION_*, ticked choices that untick themselves) are keys too. Java 1.3 source; never throws.
+ * Status lines (STATUS_*) and actions (ACTION_*, buttons) are keys too. Java 1.3 source; never throws.
  */
 public final class Settings {
     private Settings() {}
@@ -200,6 +200,18 @@ public final class Settings {
         return i >= 0 ? values[i] : 0;
     }
 
+    /** The menu writes a string: a GEM "button" without a type ("value hmi ns key 1"). Taken as an int. */
+    public static void writeString(long key, String v) {
+        int i;
+        try {
+            i = Integer.parseInt(v == null ? "" : v.trim());
+        } catch (Throwable t) {
+            ClusterVideo.log("GEM write " + (int) key + " = '" + v + "': not a number");
+            return;
+        }
+        writeInt(key, i);
+    }
+
     /** The menu writes an int (a setting, or an action). */
     public static void writeInt(long key, int v) {
         load();
@@ -236,7 +248,7 @@ public final class Settings {
     private static int lastActionKey;
     private static long lastActionTime;
 
-    /** The menu writes each value twice: an action runs once per tick. */
+    /** The menu may write a value twice: an action runs once per press. */
     private static synchronized boolean firstWrite(int k) {
         long now = System.currentTimeMillis();
         if (k == lastActionKey && now - lastActionTime < 2000) return false;

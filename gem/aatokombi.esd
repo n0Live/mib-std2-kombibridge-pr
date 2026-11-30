@@ -9,8 +9,7 @@
 #
 # Labels of choices, lists and sliders stay short (about 34 characters: the value is drawn after
 # them); explanations are separate text lines (keyValue with an empty sys value), up to 80.
-# Actions are choices too: a "button" in the hmi namespace never reaches the HMI. Ticking one
-# runs the action; it unticks itself.
+# Actions are buttons: "value hmi ns key 1" without a type, so GEM writes "1" as a string.
 #
 ###########################################################################################
 screen AAtoKombi Main
@@ -121,10 +120,9 @@ keyValue
     label   "Template, insets sent:"
     poll    1000
 
-choice
-    value   hmi 0x01be00df 9073
+button
+    value   hmi 0x01be00df 9073 1
     label   "Restore the default table"
-    poll    1000
 
 ###########################################################################################
 screen AAtoKombi_Manoeuvre AAtoKombi
@@ -299,10 +297,9 @@ choice
     label   "Desktop Head Unit identity"
     poll    0
 
-choice
-    value   hmi 0x01be00df 9059
+button
+    value   hmi 0x01be00df 9059 1
     label   "Reconnect Android Auto"
-    poll    1000
 
 keyValue
     value   String hmi 0x01be00df 9105
@@ -323,15 +320,13 @@ choice
     label   "Debug log"
     poll    0
 
-choice
-    value   hmi 0x01be00df 9071
+button
+    value   hmi 0x01be00df 9071 1
     label   "Copy logs to SD / USB"
-    poll    1000
 
-choice
-    value   hmi 0x01be00df 9072
+button
+    value   hmi 0x01be00df 9072 1
     label   "Reset all settings"
-    poll    1000
 
 keyValue
     value   String hmi 0x01be00df 9107

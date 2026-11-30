@@ -293,10 +293,10 @@ public final class Settings {
                 case 9103: { String a = read("/dev/shmem/aa_nav_app"); return a == null ? "-" : a.trim(); }
                 case 9104: return ClusterInsets.name(ClusterInsets.current()) + ", sent " + probe("live_t") + " "
                         + probe("live_b") + " " + probe("live_l") + " " + probe("live_r");
-                case 9105: return "cluster " + probe("cluster_dpi") + ", head unit " + probe("main_dpi")
-                        + " (its own " + probe("main_dpi_stock") + "), DHU " + probe("dhu");
+                case 9105: return "cluster " + probe("cluster_dpi") + ", unit " + probe("main_dpi") + "/"
+                        + probe("main_dpi_stock") + ", DHU " + ("1".equals(probe("dhu")) ? "on" : "off");
                 case 9106: return lastAction;
-                case 9107: return read(FILE) == null ? "defaults of the build" : "changed values in " + FILE;
+                case 9107: return read(FILE) == null ? "build defaults" : "changed";
                 default: return "";
             }
         } catch (Throwable t) {

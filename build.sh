@@ -90,8 +90,13 @@ else
   WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
   cp "$JXE" "$WORK/MIBHMI.jxe"
   echo "==> [2/4] jxe2jar: MIBHMI.jxe -> MIBHMI.jar  (tools/jxe2jar, several minutes, once per firmware)"
+  # A unit whose HMI was patched in place hands us a rom.classes with a stale zip CRC, which jxe2jar
+  # refuses to read. fix-jxe-crc.py corrects it in the copy and says so; STRICT_JXE=1 makes that an
+  # error instead.
   docker run --rm -v "$PWD":/work -v "$WORK":/data --user "$(id -u):$(id -g)" -e HOME=/tmp -w /data \
-    "$IMAGE" python3 -B /work/tools/jxe2jar/jxe2jar.py /data/MIBHMI.jxe /data/MIBHMI.jar
+    "$IMAGE" sh -c "python3 -B /work/tools/fix-jxe-crc.py /data/MIBHMI.jxe ${STRICT_JXE:+--strict} \
+                    && python3 -B /work/tools/jxe2jar/jxe2jar.py /data/MIBHMI.jxe /data/MIBHMI.jar" \
+    || { echo "ERROR: could not convert MIBHMI.jxe (see above)"; exit 1; }
   [ -f "$WORK/MIBHMI.jar" ] || { echo "ERROR: jxe2jar produced no MIBHMI.jar"; exit 1; }
   cp -f "$WORK/MIBHMI.jar" jar/lib/MIBHMI.jar
   echo "$JXE_ID $CONV_ID" > "$STAMP"

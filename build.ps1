@@ -249,6 +249,14 @@ try {
         try {
             Copy-Item -LiteralPath $jxe -Destination (Join-Path $tmp 'MIBHMI.jxe')
             Write-Host '==> [2/4] jxe2jar: MIBHMI.jxe -> MIBHMI.jar  (tools/jxe2jar, several minutes, once per firmware)'
+            # A unit whose HMI was patched in place hands us a rom.classes with a stale zip CRC, which
+            # jxe2jar refuses to read. fix-jxe-crc.py corrects it in the copy and says so; STRICT_JXE=1
+            # makes that an error instead. Same step as build.sh.
+            $crcArgs = @('/work/tools/fix-jxe-crc.py', '/data/MIBHMI.jxe')
+            if ($env:STRICT_JXE) { $crcArgs += '--strict' }
+            $exit = Invoke-Native { docker run --rm -v "${work}:/work" -v "${tmp}:/data" -e HOME=/tmp -w /data `
+                $image python3 -B @crcArgs }
+            if ($exit -ne 0) { throw 'MIBHMI.jxe was rejected by fix-jxe-crc.py (see above)' }
             $exit = Invoke-Native { docker run --rm -v "${work}:/work" -v "${tmp}:/data" -e HOME=/tmp -w /data `
                 $image python3 -B /work/tools/jxe2jar/jxe2jar.py /data/MIBHMI.jxe /data/MIBHMI.jar }
             $jar = Join-Path $tmp 'MIBHMI.jar'

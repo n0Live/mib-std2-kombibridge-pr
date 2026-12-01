@@ -131,6 +131,50 @@ public final class ModStateTest {
         ok("save: no template: no write", !ClusterInsets.needsSave(-1, ClusterInsets.MEDIUM));
     }
 
+    /** The GEM menu's settings: the file format, the keys, the probe lines. */
+    private static void gemSettings() {
+        ok("the mode key is a GEM key", Settings.owns(9002) && Settings.owns(9012) && Settings.owns(9101));
+        ok("a stock HMI key is not ours", !Settings.owns(401) && !Settings.owns(10));
+        ok("defaults: the mode key reads as Config's", Settings.readInt(9002) == Config.ClusterMap.MODE_KEY);
+        int[] v = new int[30];
+        int n = Settings.parseInto("# c\nClusterMap.MODE_KEY=10\nbad line\nManeuverStages.NEAR_METERS = 300\nX.Y=1\nClusterMap.DPI=x\n", v);
+        ok("two lines parsed", n == 2);
+        int[] d = new int[30];
+        String f = Settings.format(d, d);
+        ok("nothing changed: only the header", f.indexOf('=') < 0);
+        ok("probe value", "140".equals(Settings.probeValue("a=1 live_t=140 live_b=265", "live_t")));
+        ok("probe value at the start", "1".equals(Settings.probeValue("a=1 live_t=140", "a")));
+        ok("probe value absent", "-".equals(Settings.probeValue("a=1", "b")) && "-".equals(Settings.probeValue(null, "b")));
+        ok("a status line never throws", Settings.readString(9104) != null && Settings.readString(9999) != null);
+        // every key of the GEM screens is one of ours
+        String esd = Settings.read("gem/aatokombi.esd");
+        ok("the GEM screens are there", esd != null && esd.indexOf("screen AAtoKombi Main") >= 0);
+        boolean all = esd != null;
+        int keys = 0, p = 0;
+        while (esd != null && (p = esd.indexOf("hmi 0x01be00df ", p)) >= 0) {
+            p += 15;
+            int e = p;
+            while (e < esd.length() && esd.charAt(e) >= '0' && esd.charAt(e) <= '9') e++;
+            int k = Integer.parseInt(esd.substring(p, e));
+            keys++;
+            if (!Settings.owns(k)) { all = false; System.out.println("    not a Settings key: " + k); }
+        }
+        ok("every GEM key (" + keys + ") is a Settings key", all && keys > 20);
+        // a button's value is an int ("value int hmi ns key 1"); without "int" GEM writes a string
+        boolean buttons = esd != null;
+        int count = 0;
+        p = 0;
+        while (esd != null && (p = esd.indexOf("\nbutton\n", p)) >= 0) {
+            p += 8;
+            int s = esd.indexOf("value", p), e = esd.indexOf('\n', s);
+            String[] t = esd.substring(s, e).trim().split("\\s+");
+            count++;
+            if (t.length != 6 || !"int".equals(t[1]) || !"hmi".equals(t[2])) { buttons = false; System.out.println("    button: " + esd.substring(s, e)); }
+        }
+        ok("buttons (" + count + ") write an int value", buttons && count == 4);
+        Settings.writeString(9001, "x");   // not a number: logged, nothing written
+    }
+
     private static void modeKey() {
         modeKeyChoices();
         int key = WheelKeys.modeKeyCode(Config.ClusterMap.MODE_KEY);
@@ -205,7 +249,7 @@ public final class ModStateTest {
     public static void main(String[] args) {
         MIBLogger.getInstance().setLogLevel(MIBLogger.SILENT);   // the key handling logs every key
         String[] names = { "cluster state line", "wheel view key", "wheel mode key", "swallowed exceptions",
-                           "ipc end line", "insets templates" };
+                           "ipc end line", "insets templates", "GEM settings" };
         for (int i = 0; i < names.length; i++) {
             int before = failed;
             switch (i) {
@@ -214,7 +258,8 @@ public final class ModStateTest {
                 case 2: modeKey(); break;
                 case 3: quiet(); break;
                 case 4: ipcEnd(); break;
-                default: insetsTemplates(); break;
+                case 5: insetsTemplates(); break;
+                default: gemSettings(); break;
             }
             System.out.println(pad(names[i]) + (failed == before ? "ok" : "FAILED"));
         }

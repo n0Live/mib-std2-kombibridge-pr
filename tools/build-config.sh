@@ -14,8 +14,8 @@ echo "                                    destination distance / travel time, re
 # one (LOG_LEVEL = MIBLogger.INFO) prints as written rather than as a number nobody remembers.
 CONSTANTS="$(awk '
   /^    public static final class [A-Za-z0-9_]+/ { for (i = 1; i <= NF; i++) if ($i == "class") { grp = $(i + 1); sub(/[^A-Za-z0-9_].*$/, "", grp) } next }
-  /^        public static final [A-Za-z][A-Za-z0-9_]*[[:space:]]+[A-Z][A-Z0-9_]*[[:space:]]*=/ {
-    line = $0; sub(/^        public static final [A-Za-z][A-Za-z0-9_]*[[:space:]]+/, "", line)
+  /^        public static (final )?[A-Za-z][A-Za-z0-9_]*[[:space:]]+[A-Z][A-Z0-9_]*[[:space:]]*=/ {
+    line = $0; sub(/^        public static (final )?[A-Za-z][A-Za-z0-9_]*[[:space:]]+/, "", line)
     name = line; sub(/[[:space:]]*=.*$/, "", name)
     val = line; sub(/^[^=]*=[[:space:]]*/, "", val); sub(/;.*$/, "", val)
     print (grp != "" ? grp "." : "") name " " val }' jar/src/de/aatokombi/Config.java 2>/dev/null)"

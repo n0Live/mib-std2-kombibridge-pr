@@ -50,11 +50,20 @@ public final class KombiMap {
         return hidden;
     }
 
+    /** HIDE_PLATE_ON_AA_MAP changed in the menu: send the plate's functions again. */
+    public static void refreshPlate() {
+        pokePlate();
+    }
+
     /** The cluster functions that look different while the AA map is shown (the plate above it). */
     private static void plateChanged() {
         if (!Config.ClusterMap.HIDE_PLATE_ON_AA_MAP) {
             return;
         }
+        pokePlate();
+    }
+
+    private static void pokePlate() {
         MIBLogger.getInstance().info("cluster plate (street, ETA, lanes) " + (hidden ? "hidden: AA map" : "shown"));
         try { de.vw.mib.bap.mqbab2.navsd.functions.TurnToInfo.poke(); } catch (Throwable t) { Quiet.note("KombiMap#1", t); }
         try { de.vw.mib.bap.mqbab2.navsd.functions.CurrentPositionInfo.poke(); } catch (Throwable t) { Quiet.note("KombiMap#2", t); }

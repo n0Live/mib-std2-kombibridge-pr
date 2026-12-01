@@ -44,7 +44,9 @@ cluster_sink_choice() {
 }
 
 cluster_plate_defines() {
-  [ "$(config_get ClusterMap HIDE_PLATE_ON_AA_MAP "$@")" = "true" ] && echo "-DCLUSTER_PLATE_HIDDEN=1"
+  d=""
+  [ "$(config_get ClusterMap HIDE_PLATE_ON_AA_MAP "$@")" = "true" ] && d="-DCLUSTER_PLATE_HIDDEN=1"
+  [ -n "$d" ] && echo "$d"
   return 0
 }
 

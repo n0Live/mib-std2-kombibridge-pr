@@ -248,6 +248,7 @@ public final class ClusterVideo {
      * visibility (KombiMap).
      */
     public static void poll() {
+        if (Config.ClusterMap.ENABLED) ClusterInsets.install();
         if (WheelKeys.takeCycleRequest()) {
             if (session) {
                 nextMode();
@@ -309,6 +310,7 @@ public final class ClusterVideo {
                 }
             } else {
                 sendCommand("rep 0 0");
+                ClusterInsets.save("AA session closed");
             }
         }
         KombiMap.phoneVideo(alive);

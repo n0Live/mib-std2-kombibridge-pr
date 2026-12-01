@@ -70,6 +70,13 @@ NavigationServiceListener {
      * auto zoom state that belongs to the map now shown (off on the AA map, the unit's own
      * value on its map). Any thread; never throws.
      */
+    /** Send the status again (the insets template changed: its scale is shown). Any thread; never throws. */
+    public static void poke() {
+        MapScale i = INSTANCE;
+        if (i == null) return;
+        try { i.process(-1); } catch (Throwable t) { de.aatokombi.Quiet.note("MapScale#2", t); }
+    }
+
     public static void aaMapChanged(boolean aa) {
         if (aa == lastAA) return;
         lastAA = aa;
@@ -140,10 +147,22 @@ NavigationServiceListener {
                     boolean stockMap = !toAA && ClusterVideo.session()
                             && ClusterVideo.mode() == ClusterVideo.MODE_STOCK_MAP;
                     boolean stepped = de.aatokombi.WheelKeys.okSeen("MapScale autoZoom", toAA, stockMap);
+                    if (!stepped && toAA && Config.ClusterMap.INSETS_KEY == Config.ClusterMap.InsetsKey.OK) {
+                        de.aatokombi.ClusterInsets.next();
+                        stepped = true;
+                    }
                     if (stepped) {
                         propertyListener.statusProperty(this.computeMapScaleStatus(), this);
                         return;
                     }
+                }
+                if (toAA && Config.ClusterMap.INSETS_KEY == Config.ClusterMap.InsetsKey.ZOOM && n3 != 3) {
+                    // the zoom picks the insets template instead: one step per detent (BAP steps -1 = zoom
+                    // out = wider); continuous zoom and its stop change nothing
+                    if (n3 == 1 && n != 0) de.aatokombi.ClusterInsets.step(n < 0 ? 1 : -1);
+                    this.currentZoomType = n3;
+                    propertyListener.statusProperty(this.computeMapScaleStatus(), this);
+                    return;
                 }
                 if (toAA) {
                     MapScale.zoomAA(n3, n);
@@ -233,6 +252,12 @@ NavigationServiceListener {
         NavigationMapScale navigationMapScale = this.getNavigationService().getMapScale();
         mapScale_Status.scale = navigationMapScale.getMapScaleScale();
         mapScale_Status.unit = navigationMapScale.getMapScaleScaleUnit();
+        if (ZOOM_TO_AA && ClusterVideo.alive()) {
+            // on the AA map the scale shows the insets template (hide 0, narrow 50, medium 100,
+            // wide 200 m); the unit's own map keeps its real scale
+            mapScale_Status.scale = de.aatokombi.ClusterInsets.scale(de.aatokombi.ClusterInsets.current());
+            mapScale_Status.unit = MapScale_Status.UNIT_METER;
+        }
         // on the AA map the unit's own auto zoom does not apply: report it off, so the OK of the zoom
         // question asks for it (and can step the cluster mode); the unit's value itself is never changed
         mapScale_Status.autoZoomState.autoZoomActive = !(ZOOM_TO_AA && ClusterVideo.alive())

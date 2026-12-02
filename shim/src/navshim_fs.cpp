@@ -253,6 +253,29 @@ static int ipc_unchanged(IpcLast* l,const char* b,u32 n){
   return 0;
 }
 
+// ===== guard for ChannelManager::framesToMessage: an absurd total length (see frame_guard.h) ====
+// inject.py replaces `ldr r4, [r3, #4]` (r3 = the first Frame, r4 = its total length, which goes to
+// malloc a few instructions later) with `bl frame_guard_trampoline`. The trampoline keeps r0-r3 and
+// r12 (r0 already holds the operator new size there) and returns the checked total in r4.
+#include "frame_guard.h"
+static fg_state g_fg;
+static const char FG_PATH[] = "/dev/shmem/aa_frame_guard";
+extern "C" __attribute__((used)) u32 frame_guard_hook(u8* frame){
+  int w=0;
+  const u8* data=*(const u8* const*)(frame+8);
+  u32 total=fg_check(&g_fg,frame,data,mono_ms(),&w);
+  if(w){ char b[1024]; u32 n=fg_format(&g_fg,b,sizeof b); write_file(FG_PATH,b,n); }
+  return total;
+}
+__attribute__((naked,used)) extern "C" void frame_guard_trampoline(){
+  __asm__ volatile(
+    "push {r0-r3, r12, lr}\n"                     // 6 words: the stack stays 8-byte aligned
+    "mov  r0, r3\n"                               // the Frame
+    "bl   frame_guard_hook\n"
+    "mov  r4, r0\n"                               // the total framesToMessage goes on with
+    "pop  {r0-r3, r12, pc}\n");
+}
+
 #include "video_probe.h"   // capture-only VideoSink probe (inert unless inject.py --video-probe)
 
 // ===== trip dump: everything the phone sent, for offline diagnosis (DEBUG builds only) ===========

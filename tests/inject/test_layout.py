@@ -12,7 +12,8 @@ What it shows:
   3. code that does not look as expected is an error (inject.py then writes nothing), and a
      changed media listener only switches the media endpoint off;
   4. code that merely moved (other branch targets) keeps its fingerprint;
-  5. inject.py refuses an already patched library and an unverifiable one.
+  5. inject.py refuses an already patched library and an unverifiable one; the frame guard is
+     installed on the real library and left out (with a warning) when framesToMessage differs.
 The altered copies are synthetic: they stand in for "another firmware build", which is not
 available to test against.
 """
@@ -123,6 +124,7 @@ def main():
             return p.returncode,p.stdout.decode('utf-8','replace')
         good=os.path.join(tmp,'good.so'); rc,out=inject(path,good)
         check("inject.py patches the real libgal",rc==0 and 'VERIFIED' in out and os.path.isfile(good),out[-300:])
+        check("inject.py installs the frame guard",'frame guard BL patch' in out and 'not installed' not in out,out[-300:])
         again=os.path.join(tmp,'again.so'); rc,out=inject(good,again)
         check("inject.py refuses an already patched libgal",rc!=0 and 'already patched' in out and not os.path.exists(again),out[-200:])
         off,w,_=word_at(layout.SYM_GR_REGISTER,lambda w: True)
@@ -134,6 +136,14 @@ def main():
         medout=os.path.join(tmp,'med_out.so'); rc,out=inject(med,medout)
         check("inject.py patches without media when only media differs",
               rc==0 and os.path.isfile(medout) and 'media now-playing is left out' in out,out[-300:])
+        FTM='_ZN14ChannelManager15framesToMessageERK10shared_ptrI7ChannelEPb'
+        off,w,_=word_at(FTM,lambda w: w==0xE5929004)       # ldr sb,[r2,#4]: the bounds check's total
+        fgi=os.path.join(tmp,'fg_in.so'); open(fgi,'wb').write(altered([(off,imm(w,0xc))]))
+        fgo=os.path.join(tmp,'fg_out.so'); rc,out=inject(fgi,fgo)
+        site,_,_=word_at(FTM,lambda w: w==0xE5934004)       # ldr r4,[r3,#4]: the patch site
+        fgw=struct.unpack_from('<I',open(fgo,'rb').read(),site)[0] if os.path.isfile(fgo) else None
+        check("inject.py patches without the frame guard when framesToMessage differs",
+              rc==0 and 'frame guard not installed' in out and fgw==0xE5934004,out[-300:])
     else:
         print("(inject.py end-to-end part skipped: build the shim first, shim/build/navshim.so)")
 

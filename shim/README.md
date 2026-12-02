@@ -13,6 +13,17 @@ disconnect: both IPC files carry a `connected` flag (flipped to 0 the moment the
 down) and a `session` epoch (bumped on every reconnect by the `init` hook), so the jar clears
 stale nav/track the instant the phone drops instead of freezing the last frame.
 
+A **frame guard** sits in Google's own `ChannelManager::framesToMessage`: for the first fragment of
+a message the stock code does `malloc(total length from the frame)` and copies into it without a
+NULL check, so a broken frame header with an absurd total killed the SAL (SIGSEGV in memcpy on the
+AoaTransportReader thread) and restarted the head unit. `inject.py` replaces the load of that total
+with a call to `frame_guard_trampoline` (`src/frame_guard.h`): a total above 8 MB is set to 0, and
+the stock bounds check right after it then takes the library's own error path (the message is
+dropped, no copy). Each guarded frame is written, RAM only, to `/dev/shmem/aa_frame_guard`
+(count, the frame's header and first payload bytes, the first fragments before it). The site is
+matched against the known code; a libgal whose `framesToMessage` differs is patched without the
+guard, with a warning.
+
 The **advertised AA protocol version is raised to 1.7** (`build.sh` passes `--aa-protocol-minor 7`).
 The phone then sends the modern `NavigationState` / `NavigationCurrentPosition` messages — lane
 guidance, the distance and travel time to the destination, a rerouting state — and stops sending the
@@ -30,6 +41,8 @@ per-session totals). Legacy `8004`/`8005` ids showing up there mean the session 
 - `src/navshim_fs.cpp` — the freestanding shim: the nav and media listeners, the IPC writers,
   `gal_nav_inject()`, the `init` trampoline, and the `shutdown` trampoline (`gal_shutdown_hook`).
   `g_ref[]` are **placeholders** (zeros) — the injector fills in the per-firmware addresses.
+- `src/frame_guard.h` — the `framesToMessage` total-length guard and its report (host-tested:
+  `tests/shim/test_frame_guard.cpp`).
 - `src/navproto.h` — the hand-rolled AA 1.7 wire decoders (a bounded protobuf reader plus the
   maneuver / lane / distance schema). Deliberately free of any ARM or libgal dependency so it can be
   compiled and unit-tested on the host: `tests/shim/run.sh` runs it under ASan+UBSan.

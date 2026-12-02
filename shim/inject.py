@@ -16,6 +16,7 @@ TRAMPOLINE_SYM='init_trampoline'
 TRAMPOLINE_SYM2='shutdown_trampoline'
 TRAMPOLINE_VIDEO_DATA='video_data_trampoline'
 TRAMPOLINE_VIDEO_CONFIG='video_config_trampoline'
+TRAMPOLINE_FRAME_GUARD='frame_guard_trampoline'
 
 # libgal builds this shim has actually RUN on in a car (sha256 of the STOCK file -> where it comes
 # from). Any other build is patched from what its own code says (function addresses here, object
@@ -56,6 +57,48 @@ SYM_SEND_SDR='_ZN10Controller28sendServiceDiscoveryResponseEv'
 CLUSTER_SDR_HOOK='sdr_queue_hook'
 SYM_MR_ROUTE='_ZN13MessageRouter12routeMessageEhRK10shared_ptrI8IoBufferE'  # every incoming message
 SYM_MR_QOUT='_ZN13MessageRouter13queueOutgoingEhPvj'                        # every outgoing message
+SYM_FRAMES_TO_MSG='_ZN14ChannelManager15framesToMessageERK10shared_ptrI7ChannelEPb'  # frame guard
+
+# framesToMessage, first fragment (the code of the known build; any other code -> no frame guard):
+#   ldrb r2,[r3,#1]   flags          ... ldr r4,[r3,#4]  total   <- patched: bl frame_guard_trampoline
+#   mov  r0,r4 ; bl malloc           ... ldr sb,[r2,#4]  total for the bounds check
+#   ldrh r2,[r2,#2]   fragment len   ... ldr r1,[r3,#8]  payload   ; bl memcpy
+FG_LDR_TOTAL=0xE5934004   # ldr r4, [r3, #4]
+FG_MOV_R0_R4=0xE1A00004   # mov r0, r4
+FG_LDRB_FLAGS=0xE5D32001  # ldrb r2, [r3, #1]
+FG_LDR_CHECK=0xE5929004   # ldr sb, [r2, #4]
+FG_LDRH_LEN=0xE1D220B2    # ldrh r2, [r2, #2]
+FG_LDR_DATA=0xE5931008    # ldr r1, [r3, #8]
+
+def find_frame_guard_site(e,raw):
+    """The `ldr r4,[r3,#4]` that feeds malloc in ChannelManager::framesToMessage, as (foff,vaddr),
+    or (None,reason) when the code is not the one the guard was written against."""
+    syms=dynsym_map(e); v2f=vaddr_to_foff(e); js=jump_slot_map(e)
+    if SYM_FRAMES_TO_MSG not in syms: return None,'no %s symbol'%SYM_FRAMES_TO_MSG
+    if 'malloc' not in js: return None,'no malloc JUMP_SLOT'
+    stub=plt_stub_for_got(e,raw,v2f,js['malloc'])
+    if stub is None: return None,'no malloc PLT stub'
+    first=find_bl_to(e,raw,v2f,syms,SYM_FRAMES_TO_MSG,stub,last=False)
+    last=find_bl_to(e,raw,v2f,syms,SYM_FRAMES_TO_MSG,stub,last=True)
+    if first[0] is None or first!=last: return None,'expected exactly one malloc call'
+    m=first[1]
+    start=syms[SYM_FRAMES_TO_MSG]
+    w=lambda va: g32(raw,v2f(va))
+    ldr=[va for va in range(max(start,m-0x20),m,4) if w(va)==FG_LDR_TOTAL]
+    if len(ldr)!=1: return None,'ldr r4,[r3,#4] not found once in front of malloc'
+    site=ldr[0]
+    if not any(w(va)==FG_MOV_R0_R4 for va in range(site+4,m,4)): return None,'mov r0,r4 missing'
+    for va in range(site+4,m,4):      # the total in r4 must reach malloc unchanged
+        x=w(va); cls=(x>>26)&3; rd=(x>>12)&0xf
+        dp_write = cls==0 and rd==4 and not (0x8<=((x>>21)&0xf)<=0xb)   # data processing, not tst/teq/cmp/cmn
+        ld_write = cls==1 and rd==4 and (x>>20)&1                         # ldr/ldrb into r4
+        if dp_write or ld_write: return None,'r4 rewritten before malloc'
+    if not any(w(va)==FG_LDRB_FLAGS for va in range(max(start,site-0x40),site,4)): return None,'flags load missing'
+    after=[w(va) for va in range(m+4,m+0x80,4)]
+    for word,what in ((FG_LDR_CHECK,'bounds-check total load'),(FG_LDRH_LEN,'length load'),
+                      (FG_LDR_DATA,'payload load')):
+        if word not in after: return None,what+' missing'
+    return v2f(site),site
 
 def g16(b,o): return struct.unpack_from('<H',b,o)[0]
 def g32(b,o): return struct.unpack_from('<I',b,o)[0]
@@ -287,6 +330,11 @@ def verify_patched_output(path, expected):
         foff,pc,target=cs
         if bl_target(g32(raw,foff),pc) != target:
             raise ValueError("cluster SDR BL does not resolve to sdr_queue_hook 0x%x"%target)
+    fg=expected.get('frame_guard')
+    if fg:
+        foff,pc,target=fg
+        if bl_target(g32(raw,foff),pc) != target:
+            raise ValueError("frame guard BL does not resolve to frame_guard_trampoline 0x%x"%target)
     for foff,val in expected.get('layout',[]):
         if g32(raw,foff) != val:
             raise ValueError("object layout word at file offset 0x%x was not written"%foff)
@@ -321,7 +369,7 @@ def blob_image_and_relocs(blob_path):
     ds=e.get_section_by_name('.dynsym')
     ent={sy.name:sy['st_value'] for sy in ds.iter_symbols()
          if sy.name in (TRAMPOLINE_SYM,TRAMPOLINE_SYM2,TRAMPOLINE_VIDEO_DATA,TRAMPOLINE_VIDEO_CONFIG,
-                        CLUSTER_SDR_HOOK)}
+                        CLUSTER_SDR_HOOK,TRAMPOLINE_FRAME_GUARD)}
     return img,hi,relocs,galrefs,gallayout,ent
 
 def main():
@@ -467,6 +515,19 @@ def main():
         sdr_site=first
         print("cluster sink: SDR queueOutgoing BL @0x%x (stub 0x%x)"%(sdr_site[1],qo_stub))
 
+    # Frame guard (framesToMessage: an absurd total length must not reach malloc/memcpy). Optional:
+    # a build whose code differs is patched without it, with a warning.
+    fg_site=None
+    if TRAMPOLINE_FRAME_GUARD not in ent:
+        print("WARNING: blob has no %s: no frame guard"%TRAMPOLINE_FRAME_GUARD)
+    else:
+        fg_foff,fg_va=find_frame_guard_site(e,raw)
+        if fg_foff is None:
+            print("WARNING: frame guard not installed: framesToMessage differs (%s)"%fg_va)
+        else:
+            fg_site=(fg_foff,fg_va)
+            print("frame guard: framesToMessage total load @0x%x"%fg_va)
+
     # --- placement: new RWX segment at end of file ---
     new_vaddr=align(top,0x1000)
     file_end=len(raw)
@@ -520,6 +581,12 @@ def main():
         sdr_bl=make_bl(sdr_site[1],sdr_hook)
         print("cluster SDR BL patch @0x%x: 0x%08x -> 0x%08x (hook @0x%x)"%(
             sdr_site[0],g32(raw,sdr_site[0]),sdr_bl,sdr_hook))
+    fg_bl=None
+    if fg_site:
+        fg_tramp=new_vaddr+ent[TRAMPOLINE_FRAME_GUARD]
+        fg_bl=make_bl(fg_site[1],fg_tramp)
+        print("frame guard BL patch @0x%x: 0x%08x -> 0x%08x (trampoline @0x%x)"%(
+            fg_site[0],g32(raw,fg_site[0]),fg_bl,fg_tramp))
     print("new segment: vaddr=0x%x foff=0x%x filesz=0x%x ; rel.dyn@vaddr0x%x (%d entries)"%(
         new_vaddr,new_foff,seg_filesz,rel_vaddr,n_old+n_new))
 
@@ -536,6 +603,8 @@ def main():
         s32(raw,video_sites[3],video_b[1])
     if sdr_bl is not None:
         s32(raw,sdr_site[0],sdr_bl)
+    if fg_bl is not None:
+        s32(raw,fg_site[0],fg_bl)
     # 2) add one more phdr right after the table. What lies there is checked, not assumed: the
     #    entry may only cover zero padding or note sections (on the known builds it takes the place
     #    of .note.gnu.build-id, which nothing on the unit reads) and must end before the first other
@@ -585,6 +654,7 @@ def main():
         'minor_patch':minor_patch,
         'layout':[(new_foff+off,lay[nm]) for off,nm in zip(gallayout,layout.LAYOUT_NAMES)],
         'cluster_sdr': ((sdr_site[0],sdr_site[1],new_vaddr+ent[CLUSTER_SDR_HOOK]) if sdr_site else None),
+        'frame_guard': ((fg_site[0],fg_site[1],new_vaddr+ent[TRAMPOLINE_FRAME_GUARD]) if fg_site else None),
     })
 
 if __name__=='__main__': main()

@@ -3,7 +3,7 @@
  * Included by dm_hook.c after px_probe.c.
  *
  * Written for the 12.3" AID (800x480 cluster stream, cluster_res.c): which Screen display is the
- * cluster there, and where the stock map window "DispId[DISPLAYABLE_MAP]Clone1" lies on it, decide
+ * cluster there, and where the stock map windows "DispId[DISPLAYABLE_MAP]CloneN" lie, decide
  * where the phone's picture has to go.
  *
  * DisplayManager learns each window's name from screen_get_window_property_cv(win, ID_STRING) when
@@ -24,7 +24,7 @@
  */
 #define SCR_RUN_FILE      "/dev/shmem/aatokombi-scr.running"
 #define SCR_SETTINGS_FILE VAR_DIR "/settings"
-#define SCR_WINS          16
+#define SCR_WINS          32
 #define SCR_P_ID_STRING   0x14
 #define SCR_P_DISPLAY     0x0b
 #define SCR_P_POSITION    0x23

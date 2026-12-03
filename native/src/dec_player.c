@@ -272,13 +272,17 @@ static void dec_run(void)
     char srctxt[64];
     ssize_t n;
     void *conn, *ctx;
+    /* the cluster's map window: 1010x376 on the 10.25" AID; the whole 800x480 picture on the 12.3"
+     * AID, for which the libgal asks the phone for exactly 800x480 (cluster_res.c) */
+    unsigned mw = 1010, mh = 376;
+    if (cw == 800 && ch == 480 && kv->width == 800 && kv->height == 480) { mw = 800; mh = 480; }
     srctxt[0] = 0;
-    r[0] = 0; r[1] = 0; r[2] = kv->width ? kv->width : 1010; r[3] = kv->height ? kv->height : 376;
-    if (r[2] > 1010 || r[3] > 376) {             /* uncropped (full-frame check): fit, keep the aspect */
+    r[0] = 0; r[1] = 0; r[2] = kv->width ? kv->width : mw; r[3] = kv->height ? kv->height : mh;
+    if (r[2] > mw || r[3] > mh) {                /* uncropped (full-frame check): fit, keep the aspect */
         unsigned w = r[2], h = r[3];
-        if (w * 376 > h * 1010) { r[3] = dec_udiv(h * 1010, w); r[2] = 1010; }
-        else { r[2] = dec_udiv(w * 376, h); r[3] = 376; }
-        r[2] &= ~1u; r[3] &= ~1u; r[0] = (1010 - r[2]) >> 1;
+        if (w * mh > h * mw) { r[3] = dec_udiv(h * mw, w); r[2] = mw; }
+        else { r[2] = dec_udiv(w * mh, h); r[3] = mh; }
+        r[2] &= ~1u; r[3] &= ~1u; r[0] = (mw - r[2]) >> 1;
     }
     fd = open(DEC_WIN_FILE, O_RDONLY);
     if (fd >= 0) {
@@ -330,6 +334,7 @@ static void dec_run(void)
     }
     cap_begin();
     LOGV("dec: playing, coded width", cw); LOGV("dec: window width", r[2]); LOGV("dec: window height", r[3]);
+    scr_dump_later(SCR_DELAY_MS);                      /* debug: where the window went */
     i = dec_newest_idr();
     next = i ? i - 1 : kv->write_seq;                 /* start at the newest key frame still in the ring */
     while (dec_stream_alive() && !switched_off()) {

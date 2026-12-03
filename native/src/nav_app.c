@@ -12,8 +12,9 @@
  * pictures that match no app change nothing. The file is kept across streams and reconnections
  * (RAM: gone after a reboot), so libgal can send the last app's insets at once at the next Start,
  * before the app is seen again.
- * Which display is the cluster: "disp <ID>" in VAR_DIR/px-probe, else the first display that is
- * not 800x480 (usually ID 6, 1024x384).
+ * Which display is the cluster: "disp <ID>" in VAR_DIR/px-probe, else px_is_cluster (px_probe.c):
+ * on the 10.25" AID the first display that is not 800x480 (usually ID 6, 1024x384), on the 12.3"
+ * AID the display with ID 7.
  * Crash guard: a RAM marker exists while Screen is being called; found at start, detection is off
  * until the next reboot. Any Screen error switches it off for the rest of the stream.
  */
@@ -56,7 +57,7 @@ static int nav_open(void)
     if (S.ctx_pv(nav_s.ctx, c.displays, list) != 0) { LOG("nav: no display list"); return 0; }
     for (k = 0; k < n && sel < 0; k++) {
         if (!px_size(list[k], &dw, &dh)) continue;
-        if (c.disp >= 0 ? px_disp_iv(list[k], SCR_PROP_ID) == c.disp : (dw != PX_MAIN_W || dh != PX_MAIN_H)) sel = k;
+        if (c.disp >= 0 ? px_disp_iv(list[k], SCR_PROP_ID) == c.disp : px_is_cluster(px_disp_iv(list[k], SCR_PROP_ID), dw, dh)) sel = k;
     }
     if (sel < 0 && c.disp < 0 && px_size(list[0], &dw, &dh)) sel = 0;
     if (sel < 0 || !px_size(list[sel], &nav_s.w, &nav_s.h)) { LOG("nav: no cluster display"); return 0; }
@@ -125,6 +126,7 @@ static void *nav_thread(void *arg)
             gen = kv->generation;
             if (nav_s.ctx) nav_close();
             t0 = now | 1u; next = now + NAV_FIRST_MS; failed = 0; nav_cand = NAVAPP_NONE; nav_cand_n = 0;
+            px_cluster_kind = cluster_res_kind();
             continue;
         }
         if (failed || (int)(now - next) < 0) continue;

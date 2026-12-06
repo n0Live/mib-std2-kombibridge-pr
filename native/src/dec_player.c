@@ -416,5 +416,5 @@ static void *dec_thread(void *arg)
 static void dec_start(void)
 {
     int t;
-    if (pthread_create(&t, NULL, dec_thread, NULL) != 0) LOG("dec: thread not started");
+    if (pthread_create(&t, NULL, dec_thread, NULL) != 0) LOG("dec: thread not started"); else thread_name(t, "kb_dec");
 }

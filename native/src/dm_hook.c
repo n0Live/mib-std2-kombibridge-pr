@@ -141,6 +141,22 @@ static void log_line(const char *a, unsigned v, int with_v)
 #define LOG(s) log_line(s, 0, 0)
 #define LOGV(s, v) log_line(s, v, 1)
 
+/* A name for each thread of ours, so pidin tells them from DisplayManager's own (which are numbered
+ * only). pthread_setname_np is looked up at run time: a libc without it just leaves the numbers. */
+typedef int (*setname_t)(int, const char *);
+static void thread_name(int t, const char *name)
+{
+    static setname_t f;
+    static int tried;
+    if (!tried) {
+        void *h = dlopen("libc.so.3", RTLD_LAZY);
+        tried = 1;
+        if (h) f = (setname_t)dlsym(h, "pthread_setname_np");
+        if (!f) LOG("pthread_setname_np not found: threads stay unnamed");
+    }
+    if (f) f(t, name);
+}
+
 static unsigned read_u(const char *path)
 {
     char t[16]; int fd = open(path, O_RDONLY); ssize_t n; unsigned v = 0, i;

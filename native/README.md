@@ -198,6 +198,8 @@ waze      150 260 470 470                   # no template: for all four
   frames (`shim/src/cluster_video_shm.h`, host test `tests/ring`). Version 3 had 24 fixed slots of
   250 000 bytes, too small for the decode mode's key frames. libgal and libkb_dm.so of different
   versions do not talk to each other (stock map); install them together.
+- Threads of ours are named for `pidin`: `kb_dec` (decode mode), `kb_px`, `kb_nav`, `kb_aid`,
+  `kb_keys`, `kb_scr` (DisplayManager's own are only numbered).
 - Log: `/dev/shmem/aatokombi-dm.log` (at 64 KB it becomes `aatokombi-dm.log.1` and a new one starts). Counters (`rd_frames`, `rd_state`, ring waits) also appear in
   libgal's `/dev/shmem/aa_cluster_probe`.
 - Frame capture (DEBUG builds: while `/dev/shmem/aa_debug` exists): the first 90 access units of

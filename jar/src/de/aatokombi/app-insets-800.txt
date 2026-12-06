@@ -7,10 +7,10 @@
 #
 #   <app> [hide|narrow|medium|wide] [guide] top bottom left right
 #
-# Same format and rules as app-insets.txt. The default lines are the 10.25-inch ones scaled to this
-# frame; lines for each app can be added the same way as in app-insets.txt.
+# Same format and rules as app-insets.txt. The top inset keeps the cards clear of the cluster's
+# top border; lines for each app can be added the same way as in app-insets.txt.
 
-default narrow   40  35 260 260
-default medium   40  35 210 210
-default wide     65  35   0   0
+default narrow   50  35 260 260
+default medium   50  35 210 210
+default wide     75  35   0   0
 default hide      0 479 399 400

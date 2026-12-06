@@ -136,8 +136,8 @@ changes). libgal reads that file at each connection:
 
 When the hook learns the cluster only after the phone has connected (the first start with the mod,
 or another cluster fitted), libgal reconnects the phone once (`res_bye` in the probe file).
-The 12.3" window (position, display 7) and insets come from the disassembly and the 10.25" values; with the debug log
-on (GEM: AAtoKombi -> Tools -> Debug log) the hook writes `scr:` lines - every Screen display and
+On the 12.3" AID the cluster is Screen display 7 and the AA window is `DispId[DISPLAYABLE_MAP]Clone2`
+(`Clone1`, display 6, on the 10.25" AID). With the debug log on (GEM: AAtoKombi -> Tools -> Debug log) the hook writes `scr:` lines - every Screen display and
 every DisplayManager window `DispId[...]` with its display, position, size and source rectangle -
 3 s after the stock encoder's first SPS and after each start of the AA map.
 

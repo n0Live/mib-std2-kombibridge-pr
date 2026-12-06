@@ -152,9 +152,8 @@
 // 1024x384 cropped to 1010x376). libkb_dm.so tells them apart by the stock encoder's SPS and writes
 // CLUSTER_RES_FILE ("800x480" / "1010x376", native/src/cluster_res.c); read at each connection.
 // In decode mode on the 12.3" AID the phone is asked for exactly 800x480 (VideoCodecResolutionType 1),
-// shown whole: no crop. Content insets of that mode (pixels of the 800x480 frame), scaled from the
-// 10.25" ones: CLUSTER_DEC800_INSET_*, the file
-// CLUSTER_INSETS_DEC800_FILE, the table CLUSTER_APP_INSETS800_FILE.
+// shown whole: no crop. Content insets of that mode (pixels of the 800x480 frame):
+// CLUSTER_DEC800_INSET_*, the file CLUSTER_INSETS_DEC800_FILE, the table CLUSTER_APP_INSETS800_FILE.
 #define CLUSTER_RES_FILE "/tsd/var/aatokombi/cluster-res"
 #ifndef CLUSTER_DEC800_INSET_TOP
 #define CLUSTER_DEC800_INSET_TOP 90

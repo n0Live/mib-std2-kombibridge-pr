@@ -89,8 +89,7 @@ struct px_cfg { int ctx, count, displays, disp, fmt, usage; };
  * Is this display the cluster? On the 10.25" AID (or unknown): the first display that is not
  * 800x480 (the unit's own screen is 800x480). On the 12.3" AID the cluster display is 800x480 too:
  * DisplayManager then makes the display with ID 7 the cluster (ID 6 on the 10.25" AID; its choice
- * from persistence, cluster_res.c), so ID 7 - assumed from the disassembly, the scr: dump of the
- * debug log shows it.
+ * from persistence, cluster_res.c).
  */
 #define PX_AID1_CLUSTER_ID 7
 static int px_cluster_kind;                   /* cluster_res_kind() at the start of the stream */

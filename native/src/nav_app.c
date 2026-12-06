@@ -144,5 +144,5 @@ static void *nav_thread(void *arg)
 static void nav_start(void)
 {
     int t;
-    if (pthread_create(&t, NULL, nav_thread, NULL) != 0) LOG("nav: thread not started");
+    if (pthread_create(&t, NULL, nav_thread, NULL) != 0) LOG("nav: thread not started"); else thread_name(t, "kb_nav");
 }

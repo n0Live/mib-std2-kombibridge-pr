@@ -204,5 +204,5 @@ static void *scr_thread(void *arg)
 static void scr_start(void)
 {
     int t;
-    if (pthread_create(&t, NULL, scr_thread, NULL) != 0) LOG("scr: thread not started");
+    if (pthread_create(&t, NULL, scr_thread, NULL) != 0) LOG("scr: thread not started"); else thread_name(t, "kb_scr");
 }

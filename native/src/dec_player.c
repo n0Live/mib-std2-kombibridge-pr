@@ -164,7 +164,9 @@ static const char *dec_events(void *ctx)
 static void dec_check_hung(void)
 {
     unsigned b = dec_beat_ms;
-    if (!b || dec_hung_noted || now_ms() - b < DEC_HUNG_MS) return;
+    /* kbcv_fresh: the decode thread may write its stamp just after this thread took now_ms(); a
+     * stamp ahead of now counts as fresh (the unsigned difference wrapped and read as "stuck") */
+    if (!b || dec_hung_noted || kbcv_fresh(now_ms(), b, DEC_HUNG_MS)) return;
     dec_hung_noted = 1;
     guard_dec_fail("dec: the decode thread is stuck in mm-renderer for 10 s: decoder failure");
 }

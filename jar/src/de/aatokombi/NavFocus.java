@@ -12,7 +12,9 @@ import org.dsi.ifc.androidauto2.Constants;
  * phone the focus itself, the way the stock answer to the phone's own request does, unless the phone
  * already has it or the unit's own navigation is guiding (giving the focus would stop that). If no
  * manoeuvre comes within GRACE_MS, the phone was not guiding: the focus goes back to the unit.
- * Once per connection (a new attempt only MIN_GAP_MS after the last). Java 1.3 source; never throws.
+ * Once per connection (a new attempt only MIN_GAP_MS after the last). The phone still sends its
+ * route only once the Android Auto screen has been opened on the unit; until then this changes
+ * nothing. Java 1.3 source; never throws.
  */
 public final class NavFocus implements Runnable {
     static final boolean ENABLED = true;

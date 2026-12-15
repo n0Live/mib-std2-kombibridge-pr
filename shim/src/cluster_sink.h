@@ -1293,6 +1293,7 @@ static void* cl_ticker(void*){
     u32 session=g_clSession;
     if(session) cl_tick(now); else cl_tick_idle(now);
     if(g_flushReq){ g_flushReq=0; cluster_flush(); }
+    sal_heap_tick(now);
     __sync_synchronize(); g_tickBusy=0;
     // No AA session: nothing to pace and nothing to poll - ten passes a second instead of a
     // hundred (the thread lives as long as the SAL). The first pass of a new session comes at

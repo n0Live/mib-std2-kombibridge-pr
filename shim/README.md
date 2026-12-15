@@ -22,7 +22,9 @@ the stock bounds check right after it then takes the library's own error path (t
 dropped, no copy). A second patch replaces the `bl malloc` that follows with
 `frame_malloc_trampoline`: when malloc returns NULL for a normal total (seen on the unit while the
 SAL's own video could not be delivered), the frame's total is set to 0 as well, with the same
-result. Each guarded frame is written, RAM only, to `/dev/shmem/aa_frame_guard`
+result. For those failures the ticker also keeps the SAL's heap (`mallinfo`) every 10 s, about ten
+minutes of it, in `/dev/shmem/aa_heap` (`src/sal_heap.h`); a failed malloc adds a line with its
+size, errno and the heap at that moment, and the same history is appended to `aa_frame_guard`. Each guarded frame is written, RAM only, to `/dev/shmem/aa_frame_guard`
 (count, the frame's header and first payload bytes, the first fragments before it). The site is
 matched against the known code; a libgal whose `framesToMessage` differs is patched without the
 guard, with a warning.

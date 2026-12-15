@@ -1,6 +1,7 @@
 #!/bin/sh
 # Host unit tests for the AA 1.7 wire decoders (shim/src/navproto.h), the per-app insets table
-# (shim/src/app_insets.h) and the framesToMessage guard (shim/src/frame_guard.h). Needs a host C++ compiler
+# (shim/src/app_insets.h), the framesToMessage guard (shim/src/frame_guard.h) and the SAL heap
+# history (shim/src/sal_heap.h). Needs a host C++ compiler
 # ($CXX, else clang++ or g++). Runs under ASan+UBSan when their runtime is installed, so an
 # over-read in the hand-rolled protobuf reader is a hard failure; plain otherwise. No compiler at
 # all: SKIPPED (exit 0).
@@ -32,6 +33,8 @@ build() {   # source, output
 build test_navproto.cpp "$OUT"
 build test_app_insets.cpp "${OUT}_app_insets"
 build test_frame_guard.cpp "${OUT}_frame_guard"
+build test_sal_heap.cpp "${OUT}_sal_heap"
 "$OUT"
 "${OUT}_app_insets"
-exec "${OUT}_frame_guard"
+"${OUT}_frame_guard"
+exec "${OUT}_sal_heap"

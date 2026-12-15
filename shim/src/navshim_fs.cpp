@@ -123,6 +123,10 @@ static shm_open_t p_shm_open; static ftruncate_t p_ftruncate; static mmap_t p_mm
 static sem_init_t p_sem_init; static sem_post_t p_sem_post;
 static pthread_create_t p_pthread_create; static usleep_t p_usleep;
 static usize (*p_fread)(void*,usize,usize,void*);
+// The SAL heap history (sal_heap.h): mallinfo (struct of ten ints, returned through a pointer in r0)
+// and errno of the calling thread. 0 until resolved.
+static void (*p_mallinfo)(int*);
+static int* (*p_errno_ptr)(void);
 
 // minimal ELF32
 struct Ehdr{ u8 ident[16]; u16 type,machine; u32 version,entry,phoff,shoff,flags;
@@ -182,6 +186,8 @@ static void resolve_libc(){
     else if(streq(nm,"pthread_create")) p_pthread_create=(pthread_create_t)addr;
     else if(streq(nm,"usleep"))    p_usleep=(usleep_t)addr;
     else if(streq(nm,"fread"))     p_fread=(usize(*)(void*,usize,usize,void*))addr;
+    else if(streq(nm,"mallinfo"))  p_mallinfo=(void(*)(int*))addr;
+    else if(streq(nm,"__get_errno_ptr")) p_errno_ptr=(int*(*)(void))addr;
   }
 }
 
@@ -275,13 +281,46 @@ extern "C" __attribute__((used)) u32 frame_guard_hook(u8* frame){
 // follows takes the stock error path instead of copying to address 0.
 #define FG_FP_FRAME 0x48
 typedef void* (*malloc_t)(usize);
+// ---- SAL heap history (sal_heap.h): a sample every SH_STEP_MS from the ticker, one at a failure
+#include "sal_heap.h"
+static sh_state g_sh;
+static const char SH_PATH[] = "/dev/shmem/aa_heap";
+static int sh_sample_now(sh_sample* s, u32 now){
+  int mi[10];
+  if(!p_mallinfo) return 0;
+  for(u32 k=0;k<10;k++) mi[k]=0;
+  p_mallinfo(mi);
+  sh_fill(s,mi,now,g_fg.firsts);
+  return 1;
+}
+static void sh_write(char* buf, u32 cap){ u32 n=sh_format(&g_sh,buf,cap); write_file(SH_PATH,buf,n); }
+// the ticker (cluster_sink.h), every pass: a sample when one is due
+static void sal_heap_tick(u32 now){
+  static char buf[8192];
+  sh_sample s;
+  if(!sh_due(&g_sh,now) || !sh_sample_now(&s,now)) return;
+  sh_add(&g_sh,&s);
+  sh_write(buf,sizeof buf);
+}
 extern "C" __attribute__((used)) void* frame_malloc_hook(usize n, const u8* fp){
   void* p=((malloc_t)ref(R_MALLOC))(n);
   if(p) return p;
+  // aa_frame_guard gets the frames and, after them, the heap history with this moment's sample:
+  // one file tells the whole failure. aa_heap is rewritten too. The buffer is not the ticker's.
+  static char buf[1024+8192];
+  u32 err = p_errno_ptr ? (u32)*p_errno_ptr() : 0;
+  sh_sample s;
+  if(sh_sample_now(&s,mono_ms())) sh_failed(&g_sh,&s,(unsigned)n,err);
   u8* frame = fp ? *(u8* const*)(fp-FG_FP_FRAME) : 0;
   int w=0;
   fg_malloc_failed(&g_fg,frame,(unsigned)n,mono_ms(),&w);
-  if(w){ char b[1024]; u32 m=fg_format(&g_fg,b,sizeof b); write_file(FG_PATH,b,m); }
+  if(w){
+    u32 m=fg_format(&g_fg,buf,1024);
+    m+=sh_format(&g_sh,buf+m,sizeof buf-m);
+    write_file(FG_PATH,buf,m);
+    m=sh_format(&g_sh,buf,sizeof buf);
+    write_file(SH_PATH,buf,m);
+  }
   return 0;
 }
 __attribute__((naked,used)) extern "C" void frame_malloc_trampoline(){

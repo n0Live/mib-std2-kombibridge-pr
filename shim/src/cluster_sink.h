@@ -1212,6 +1212,7 @@ static void* cl_ticker(void*){
     g_tickBusy=1; __sync_synchronize();          // store busy, then load session (see cluster_video_off)
     u32 session=g_clSession;
     if(session) cl_tick(now); else cl_tick_idle(now);
+    sal_heap_tick(now);
     __sync_synchronize(); g_tickBusy=0;
     // No AA session: nothing to pace and nothing to poll - ten passes a second instead of a
     // hundred (the thread lives as long as the SAL). The first pass of a new session comes at
